@@ -21,7 +21,7 @@
 !pr-checks.json
 !test-sets.json
 
-!*/multi-family/contains-nonres-elements.json
+!*/multifamily/contains-nonres-elements.json
 
 # batch-run-sets: CSV/XLSX run-set definitions shipped with the installer
 !**/batch-run-sets/*.csv

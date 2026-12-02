@@ -5,21 +5,21 @@ This directory is a collection of various CBECC models used for testing, develop
 ### `research`
 Not mirrored to public repo. This directory is used to store models used for memos or other research tasks. Create new sub-folders as needed for each new group of research items so related models stay grouped and easy to find.
 
-### Common for `non-residential` & `multi-family` & `single-family`
+### Common for `nonresidential` & `multifamily` & `single-family`
 - `EAA` (Existing Additions and/or Alterations)
 - `examples`
 - `prototypes`
 - `standard`
 - `user-support`
 
-### Common for `non-residential` & `multi-family`
+### Common for `nonresidential` & `multifamily`
 - `ruleset-implementation`
 - `sensitivity`
 
-### Common for `multi-family` & `single-family`
+### Common for `multifamily` & `single-family`
 - `cuac`
 
-### Common for `multi-family`
+### Common for `multifamily`
 - `schema-related`
 - `contains-nonres-elements.json` - This json file is used to track the files that contain non-residential elements, such that non-res developers can easily identify and test these files in addition to the non-residential models. Any of these files when running should also assume these models could also be under the sub-directory `~not-for-release`. 
 
@@ -107,7 +107,7 @@ are preserved.
       "content": ["regular", "not-for-release"],
       "mappings": [
         {
-          "source": "Projects/{year}/non-residential/examples",
+          "source": "Projects/{year}/nonresidential/examples",
           "destination": "OtherTests"
         }
       ]

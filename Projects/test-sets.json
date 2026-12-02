@@ -8,11 +8,11 @@
       ],
       "mappings": [
         {
-          "source": "Projects/{year}/non-residential",
+          "source": "Projects/{year}/nonresidential",
           "destination": "non-res"
         },
         {
-          "source": "Projects/{year}/multi-family",
+          "source": "Projects/{year}/multifamily",
           "destination": "multi-fam"
         }
       ]
@@ -25,19 +25,19 @@
       "options_csv": "AnalysisThruStep,7",
       "mappings": [
         {
-          "source": "Projects/{year}/non-residential/sensitivity/simplified-geometry",
+          "source": "Projects/{year}/nonresidential/sensitivity/simplified-geometry",
           "destination": "simplified"
         },
         {
-          "source": "Projects/{year}/multi-family/sensitivity/simplified-geometry",
+          "source": "Projects/{year}/multifamily/sensitivity/simplified-geometry",
           "destination": "simplified"
         },
         {
-          "source": "Projects/{year}/non-residential/sensitivity/detailed-geometry",
+          "source": "Projects/{year}/nonresidential/sensitivity/detailed-geometry",
           "destination": "detailed"
         },
         {
-          "source": "Projects/{year}/multi-family/sensitivity/detailed-geometry",
+          "source": "Projects/{year}/multifamily/sensitivity/detailed-geometry",
           "destination": "detailed"
         }
       ]
@@ -50,11 +50,11 @@
       ],
       "mappings": [
         {
-          "source": "Projects/{year}/non-residential/ruleset-implementation",
+          "source": "Projects/{year}/nonresidential/ruleset-implementation",
           "destination": "non-res"
         },
         {
-          "source": "Projects/{year}/multi-family/ruleset-implementation",
+          "source": "Projects/{year}/multifamily/ruleset-implementation",
           "destination": "multi-fam"
         }
       ]
@@ -66,11 +66,11 @@
       ],
       "mappings": [
         {
-          "source": "Projects/{year}/non-residential",
+          "source": "Projects/{year}/nonresidential",
           "destination": "non-res"
         },
         {
-          "source": "Projects/{year}/multi-family",
+          "source": "Projects/{year}/multifamily",
           "destination": "multi-fam"
         },
         {
@@ -86,11 +86,11 @@
       ],
       "mappings": [
         {
-          "source": "Projects/{year}/non-residential",
+          "source": "Projects/{year}/nonresidential",
           "destination": "non-res"
         },
         {
-          "source": "Projects/{year}/multi-family",
+          "source": "Projects/{year}/multifamily",
           "destination": "multi-fam"
         }
       ]
@@ -102,11 +102,11 @@
       ],
       "mappings": [
         {
-          "source": "Projects/{year}/non-residential",
+          "source": "Projects/{year}/nonresidential",
           "destination": "non-res"
         },
         {
-          "source": "Projects/{year}/multi-family",
+          "source": "Projects/{year}/multifamily",
           "destination": "multi-fam"
         }
       ]

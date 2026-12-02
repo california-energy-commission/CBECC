@@ -1,5 +1,5 @@
 {
-  "non-residential": {
+  "nonresidential": {
     "display_name": "Nonresidential",
     "folders": [
       { "path": "standard", "display_name": "Standard Models" },
@@ -7,7 +7,7 @@
       { "path": "EAA", "display_name": "Existing Additions and Alterations (EAA)" }
     ]
   },
-  "multi-family": {
+  "multifamily": {
     "display_name": "Multifamily",
     "folders": [
       { "path": "standard", "display_name": "Standard Models" },
