@@ -5372,7 +5372,7 @@ RULELIST "CF1RPRF01E_Section_Da_Row1_IsPVinStd"  1 0 0 1
      "Set cf1rtblRowPV:Pv01_NotApplicableMessage"  cf1rtblRowPV:Pv01_NotApplicableMessage    = { "n/a"  }
      "Set cf1rtblRowPV:Pv01b_NotApplicableMessage" cf1rtblRowPV:Pv01b_NotApplicableMessage   = { "n/a"  }
      "Set cf1rtblRowPV:Pv02_NotApplicableMessage"  cf1rtblRowPV:Pv02_NotApplicableMessage    = { "n/a"  }
-     "Set cf1rtblRowPV:Pv02_PVNotRequiredMessage"  cf1rtblRowPV:Pv02_PVNotRequiredMessage    = { "PV included in project scope, but is not required (solar readiness may apply, see NRCC-SAB-E)" }
+     "Set cf1rtblRowPV:Pv02_PVNotRequiredMessage"  cf1rtblRowPV:Pv02_PVNotRequiredMessage    = { "PV included in performance scope, but is not required (solar readiness may apply, see NRCC-SAB-E)" }
      "Set cf1rtblRowPV:Pv03_NotApplicableMessage" cf1rtblRowPV:Pv03_NotApplicableMessage  = { "n/a"  }
      "Set cf1rtblRowPV:Pv04_NotApplicableMessage" cf1rtblRowPV:Pv04_NotApplicableMessage  = { "n/a"  }
      "Set cf1rtblRowPV:Pv05_NotApplicableMessage" cf1rtblRowPV:Pv05_NotApplicableMessage  = { "n/a"  }
@@ -5523,7 +5523,7 @@ END
 RULELIST "CF1RPRF01E_Section_Db_Batt_IsBattinStd"  1 0 0 1
      "Set cf1rtblRowBat:Bat01_NotApplicableMessage"   cf1rtblRowBat:Bat01_NotApplicableMessage  = { "n/a"  }
      "Set cf1rtblRowBat:Bat02_NotApplicableMessage"   cf1rtblRowBat:Bat02_NotApplicableMessage  = { "n/a"  }
-     "Set cf1rtblRowBat:Bat02_BatNotRequiredMessage"  cf1rtblRowBat:Bat02_BatNotRequiredMessage = { "Battery included in project scope, but is not required." }
+     "Set cf1rtblRowBat:Bat02_BatNotRequiredMessage"  cf1rtblRowBat:Bat02_BatNotRequiredMessage = { "Battery included in performance scope, but is not required." }
      "Set cf1rtblRowBat:Bat03_NotApplicableMessage"   cf1rtblRowBat:Bat03_NotApplicableMessage  = { "n/a"  }
      "Set cf1rtblRowBat:Bat04_NotApplicableMessage"   cf1rtblRowBat:Bat04_NotApplicableMessage  = { "n/a"  }
      "Set cf1rtblRowBat:Bat05_NotApplicableMessage"   cf1rtblRowBat:Bat05_NotApplicableMessage  = { "n/a"  }
