@@ -6849,8 +6849,11 @@ RULELIST "2025LMCCNRCC_cf1rSection_WaterHP_Proposed"  1 0 0 1
 	   {  if (LocalStatus( CF1R_WaterHPRow:WaterHP08_AirSource ) < 1) then  ASHPTSrcZone  else  UNDEFINED  endif  }
 
     "Set DHWHeater:CF1R_WaterHPRow:WaterHP09_UniformEnergyFactor" DHWHeater:CF1R_WaterHPRow:WaterHP09_UniformEnergyFactor  =  
-	   {  if ( IfValidAnd( EnergyFactor > 0 ) )
-         then EnergyFactor
+	   {  if ( Proj:AnalysisVersion > 250000 .AND. IfValidAnd( HPWHCategory == 2 ) )    ; RJH 12/6/26 2025-CBECC-Schema Issue 93 avoid reporting UEF for NEEA and non-UEF rated
+         then  if ( IfValidAnd( EnergyFactor > 0 ) )
+               then EnergyFactor
+               else UNDEFINED
+               endif
          else UNDEFINED
          endif  }
 
