@@ -3189,6 +3189,10 @@
 2,             86,    "Rheem HPHD-135VNU (vertical MP, 30kW cap @ 45F)"
 2,            113,    "A.O. Smith CAHP2CO-6  (10kW cap @ 40F)"       ; added - SAC 08/03/26 (dev #965)
 2,            114,    "A.O. Smith CAHP3CO-6  (15kW cap @ 40F)"
+2,            219,    "Raypack RMHPHDA068VD  (20kW cap @ 40F)"       ; added - RJH 12/05/26 (dev #1228)
+2,            220,    "Raypack RMHPHDA120VD  (24kW cap @ 40F)"
+2,            221,    "Raypack RMHPHDA068VD  (MP, 17kW cap @ 40F)"     
+2,            222,    "Raypack RMHPHDA120VD  (MP, 28kW cap @ 40F)"
 1,    Proj:Ruleset,  -999,   0   ; current selections     ; reordered: alphabetized by brand then model - SAC 09/14/26 (dev #1114)
 2,              0,    "- select CHPWH type -"
 2,            253,    "A. O. Smith AHPA-25-*-***N****  (5kW cap @ 40F)"
@@ -3242,8 +3246,8 @@
 2,             71,    "Nyle C250A-C  (45kW cap @ 40F)"
 2,            117,    "Nyle e180  (33kW cap @ 40F)"                  ; added - SAC 08/03/26 (dev #965)
 2,            116,    "Nyle e360  (48kW cap @ 40F)"
-2,            219,    "Raypack RMHPHDA068VD  (20kW cap @ 40F)"       ; added - SAC 08/21/26 (dev #965)
-2,            220,    "Raypack RMHPHDA120VD  (24kW cap @ 40F)"
+2,            219,    "Raypak RMHPHDA068VD  (20kW cap @ 40F)"       ; modified Raypack to Raypak - RJH 12/05/26 (dev #1228)
+2,            220,    "Raypak RMHPHDA120VD  (24kW cap @ 40F)"
 2,            119,    "Rheem RMHPHDA068VD  (20kW cap @ 40F)"         ; added - SAC 08/21/26 (dev #965)
 2,            120,    "Rheem RMHPHDA120VD  (24kW cap @ 40F)"
 2,            319,    "Ruud RMHPHDA068VD  (20kW cap @ 40F)"          ; added - SAC 08/21/26 (dev #965)
@@ -3307,8 +3311,8 @@
 2,             28,    "Nyle C185A-C  (MP, 41kw cap @ 40F)"
 2,              9,    "Nyle C250A  (MP, 46kw cap @ 40F)"
 2,             29,    "Nyle C250A-C  (MP, 46kw cap @ 40F)"
-2,            221,    "Raypack RMHPHDA068VD  (MP, 17kW cap @ 40F)"      ; added - SAC 09/02/26 (dev #965)
-2,            222,    "Raypack RMHPHDA120VD  (MP, 28kW cap @ 40F)"
+2,            221,    "Raypak RMHPHDA068VD  (MP, 17kW cap @ 40F)"      ; modified Raypack to Raypak - RJH 12/05/26 (dev #1228)
+2,            222,    "Raypak RMHPHDA120VD  (MP, 28kW cap @ 40F)"
 2,             83,    "Rheem HPHD-60HNU  (horiz MP, 12kW cap @ 45F)"
 2,             84,    "Rheem HPHD-60VNU  (vertical MP, 12kW cap @ 45F)"
 2,             85,    "Rheem HPHD-135HNU  (horiz MP, 30kW cap @ 45F)"
@@ -3415,6 +3419,10 @@
 2,             80,    "Colmac CxA-20 (MP, 41kW cap @ 40F)"
 2,             81,    "Colmac CxA-25 (MP, 50kW cap @ 40F)"
 2,             82,    "Colmac CxA-30 (MP, 58kW cap @ 40F)"
+2,            219,    "Raypack RMHPHDA068VD  (20kW cap @ 40F)"       ; added - RJH 12/05/26 (dev #1228)
+2,            220,    "Raypack RMHPHDA120VD  (24kW cap @ 40F)"
+2,            221,    "Raypack RMHPHDA068VD  (MP, 17kW cap @ 40F)"   
+2,            222,    "Raypack RMHPHDA120VD  (MP, 28kW cap @ 40F)"
 2,             83,    "Rheem HPHD-60HNU (horiz MP, 12kW cap @ 45F)"
 2,             84,    "Rheem HPHD-60VNU (vertical MP, 12kW cap @ 45F)"
 2,             85,    "Rheem HPHD-135HNU (horiz MP, 30kW cap @ 45F)"
@@ -3461,8 +3469,8 @@
 2,             28,    "Nyle C185A-C  (MP, 41kw cap @ 40F)"
 2,              9,    "Nyle C250A  (MP, 46kw cap @ 40F)"
 2,             29,    "Nyle C250A-C  (MP, 46kw cap @ 40F)"
-2,            221,    "Raypack RMHPHDA068VD  (MP, 17kW cap @ 40F)"      ; added - SAC 09/02/26 (dev #965)
-2,            222,    "Raypack RMHPHDA120VD  (MP, 28kW cap @ 40F)"
+2,            221,    "Raypak RMHPHDA068VD  (MP, 17kW cap @ 40F)"      ; added - SAC 09/02/26 (dev #965) - modified Raypack to Raypak RJH 12/05/26 (dev #1228)
+2,            222,    "Raypak RMHPHDA120VD  (MP, 28kW cap @ 40F)"
 2,             83,    "Rheem HPHD-60HNU  (horiz MP, 12kW cap @ 45F)"
 2,             84,    "Rheem HPHD-60VNU  (vertical MP, 12kW cap @ 45F)"
 2,             85,    "Rheem HPHD-135HNU  (horiz MP, 30kW cap @ 45F)"
@@ -3534,8 +3542,8 @@
 2,             71,    "Nyle C250A-C  (45kW cap @ 40F)"
 2,            117,    "Nyle e180  (33kW cap @ 40F)"                  ; added - SAC 08/03/26 (dev #965)
 2,            116,    "Nyle e360  (48kW cap @ 40F)"
-2,            219,    "Raypack RMHPHDA068VD  (20kW cap @ 40F)"       ; added - SAC 08/21/26 (dev #965)
-2,            220,    "Raypack RMHPHDA120VD  (24kW cap @ 40F)"
+2,            219,    "Raypak RMHPHDA068VD  (20kW cap @ 40F)"       ; added - SAC 08/21/26 (dev #965) - modified Raypack to Raypak - RJH 12/05/26 (dev #1228)
+2,            220,    "Raypak RMHPHDA120VD  (24kW cap @ 40F)"
 2,            119,    "Rheem RMHPHDA068VD  (20kW cap @ 40F)"         ; added - SAC 08/21/26 (dev #965)
 2,            120,    "Rheem RMHPHDA120VD  (24kW cap @ 40F)"
 2,            319,    "Ruud RMHPHDA068VD  (20kW cap @ 40F)"          ; added - SAC 08/21/26 (dev #965)
@@ -3648,6 +3656,10 @@
 2,             80,    "Colmac CxA-20 (MP, 41kW cap @ 40F)"
 2,             81,    "Colmac CxA-25 (MP, 50kW cap @ 40F)"
 2,             82,    "Colmac CxA-30 (MP, 58kW cap @ 40F)"
+2,            219,    "Raypack RMHPHDA068VD  (20kW cap @ 40F)"       ; added - RJH 12/05/26 (dev #1228)
+2,            220,    "Raypack RMHPHDA120VD  (24kW cap @ 40F)"
+2,            221,    "Raypack RMHPHDA068VD  (MP, 17kW cap @ 40F)"      ; added - SAC 12/07/26 (dev #1228)
+2,            222,    "Raypack RMHPHDA120VD  (MP, 28kW cap @ 40F)"
 2,             83,    "Rheem HPHD-60HNU (horiz MP, 12kW cap @ 45F)"
 2,             84,    "Rheem HPHD-60VNU (vertical MP, 12kW cap @ 45F)"
 2,             85,    "Rheem HPHD-135HNU (horiz MP, 30kW cap @ 45F)"
@@ -3694,8 +3706,8 @@
 2,             28,    "Nyle C185A-C  (MP, 41kw cap @ 40F)"
 2,              9,    "Nyle C250A  (MP, 46kw cap @ 40F)"
 2,             29,    "Nyle C250A-C  (MP, 46kw cap @ 40F)"
-2,            221,    "Raypack RMHPHDA068VD  (MP, 17kW cap @ 40F)"      ; added - SAC 09/02/26 (dev #965)
-2,            222,    "Raypack RMHPHDA120VD  (MP, 28kW cap @ 40F)"
+2,            221,    "Raypak RMHPHDA068VD  (MP, 17kW cap @ 40F)"      ; added - SAC 09/02/26 (dev #965)  ; Raypack->Raypak - SAC 12/07/26 (dev #1228)
+2,            222,    "Raypak RMHPHDA120VD  (MP, 28kW cap @ 40F)"
 2,             83,    "Rheem HPHD-60HNU  (horiz MP, 12kW cap @ 45F)"
 2,             84,    "Rheem HPHD-60VNU  (vertical MP, 12kW cap @ 45F)"
 2,             85,    "Rheem HPHD-135HNU  (horiz MP, 30kW cap @ 45F)"
@@ -3767,8 +3779,8 @@
 2,             71,    "Nyle C250A-C  (45kW cap @ 40F)"
 2,            117,    "Nyle e180  (33kW cap @ 40F)"                  ; added - SAC 08/03/26 (dev #965)
 2,            116,    "Nyle e360  (48kW cap @ 40F)"
-2,            219,    "Raypack RMHPHDA068VD  (20kW cap @ 40F)"       ; added - SAC 08/21/26 (dev #965)
-2,            220,    "Raypack RMHPHDA120VD  (24kW cap @ 40F)"
+2,            219,    "Raypak RMHPHDA068VD  (20kW cap @ 40F)"       ; added - SAC 08/21/26 (dev #965) - modified Raypack to Raypak - RJH 12/05/26 (dev #1228)
+2,            220,    "Raypak RMHPHDA120VD  (24kW cap @ 40F)"
 2,            119,    "Rheem RMHPHDA068VD  (20kW cap @ 40F)"         ; added - SAC 08/21/26 (dev #965)
 2,            120,    "Rheem RMHPHDA120VD  (24kW cap @ 40F)"
 2,            319,    "Ruud RMHPHDA068VD  (20kW cap @ 40F)"          ; added - SAC 08/21/26 (dev #965)
