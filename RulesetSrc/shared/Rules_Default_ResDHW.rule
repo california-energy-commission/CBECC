@@ -314,8 +314,9 @@ RULELIST "ProposedInput_DHWEquipment" 0 0 0 0
    ; HPWH_ComProduct & HPWHComModel - SAC 02/01/21 (tic #1260)
    ; added check for IsCentralHPWH > 0 - SAC 03/02/22
    ; incremented CHPWH ASHPType value by 100 to avoid conflict w/ new Rheem NEEA models - SAC 12/28/22
-   "Default ResWtrHtr:ASHPType"  ResWtrHtr:ASHPType  =                ; revised logic to look-up ASHPType from HPWHData_NEEA table for new NEEA models where ASHPType exceeds 99 - SAC 03/05/26 (dev #736)
-      {  if (HeaterElementType == 5 .AND. (HPWH_NEEARated > 0 .OR. HPWH_ComProduct > 0 .OR. IfValidAnd( IsCentralHPWH > 0 )))
+   ; revised logic to look-up ASHPType from HPWHData_NEEA table for new NEEA models where ASHPType exceeds 99 - SAC 03/05/26 (dev #736)
+   "Default ResWtrHtr:ASHPType"  ResWtrHtr:ASHPType  =                ; SAC 12/09/26 (tic #844)
+      {  if (HeaterElementType == 5 .AND. (HPWH_NEEARated > 0 .OR. HPWH_ComProduct > 0 .OR. HPWH_TierTankUEF > 0 .OR. IfValidAnd( IsCentralHPWH > 0 )))
          then  if (CentralHPWHCprsrType > 0)
                then  mod( CentralHPWHCprsrType, 100 ) + 100
                else if (HPWH_NEEARated > 0 .AND. IfValidAnd( HPWHModel > 1 ))
@@ -324,7 +325,9 @@ RULELIST "ProposedInput_DHWEquipment" 0 0 0 0
                      else  mod( HPWHModel, 100 )  endif
                else if (HPWH_ComProduct > 0 .AND. IfValidAnd( HPWHComModel > 1 ))
                then  mod( HPWHComModel, 100 )
-               else  0  endif endif endif
+               else if (HPWH_TierTankUEF > 0 .AND. IfValidAnd( HPWHTierAndTankSz > 1000 ))
+               then  mod( HPWHTierAndTankSz, 100 )
+               else  0  endif endif endif endif
          else  0  endif  }
 
 ; moved into defaulting rulelists by version (called above) - SAC 01/29/21 (tic #1260)
@@ -794,14 +797,16 @@ RULELIST "ProposedInput_DHWEquipment" 0 0 0 0
                                         ( ValidOr( NumAssignedBRFracs, 1 ) * 3) + 0.5 ) )      ; "Commercial Packaged Boiler"  ; SAC 12/19/19 - to facilitate new central gas std design DHW system (tic #862)  ; SAC 10/09/24 (tic #3630)
 					default :   50
 				endswitch  endif endif  }
-   "Set ResWtrHtr:ShowTankVolume"      ResWtrHtr:ShowTankVolume  =            ; HPWH_ComProduct - SAC 02/01/21 (tic #1260)
+   "Set ResWtrHtr:ShowTankVolume"      ResWtrHtr:ShowTankVolume  =            ; HPWH_ComProduct - SAC 02/01/21 (tic #1260)  ; revise for new HPWHCategory 'Residential (Tier, UEF)' - SAC 12/09/26 (tic #844)
          {   if (HeaterElementType == 1 .AND. HeaterType == 9) then  0
+            else if (HeaterElementType == 5 .AND. IfValidAnd( HPWHCategory = 5 )) then  0
             else if (HeaterElementType != 5 .OR. (HPWH_NEEARated < 0.5 .AND. HPWH_ComProduct < 0.5))
-            then  1  else  0  endif endif  }
+            then  1  else  0  endif endif endif  }
 
    ; SAC 8/29/16 - updated 2016 T-24 default efficiencies for small storage & instantaneous heaters to properly reflect tank size adjustments present in federal standards (table F-3) (tic #725)
    ; SAC 8/31/16 - added logic to round efficiencies to nearest 1/1000 (tic #725)
-   "Default ResWtrHtr:EnergyFactor"      ResWtrHtr:EnergyFactor   =     ; added defaulting logic for NEEA / generis / tier & size options - SAC 11/05/25 (dev #518)
+   ; added defaulting logic for NEEA / generis / tier & size options - SAC 11/05/25 (dev #518)
+   "Default ResWtrHtr:EnergyFactor"      ResWtrHtr:EnergyFactor   =     ; updated default UEF for latest generic (by tier & tank size) HPWH type, 2.7 for tier 3 and 3.1 for t4 - SAC 12/09/26 (tic #844)
     { switch (HeaterElementType)
          case  0 :            ; "Electric Resistance" 
             switch (HeaterType)
@@ -861,19 +866,18 @@ RULELIST "ProposedInput_DHWEquipment" 0 0 0 0
                default :   0.575
             endswitch
          case  5 :         ; SAC 5/17/16 - HP2016, Generic
-            if( HPWHCategory == 1 .AND. HPWHBrand == 99 .AND.
-                HPWHModel > 9900000 )
-            then  switch( HPWHModel )
-                  case  9900138 :  2.0  ; "Standard Design 50 gal HPWH"
-                  case  9900787 :  3.1  ; "Tier 4,  40+ gal"
-                  case  9900888 :  3.1  ; "Tier 4,  50+ gal"
-                  case  9900989 :  3.1  ; "Tier 4,  65+ gal"
-                  case  9901090 :  3.1  ; "Tier 4,  80+ gal"
-                  case  9900273 :  2.7  ; "Tier 3,  40+ gal"
-                  case  9900374 :  2.7  ; "Tier 3,  50+ gal"
-                  case  9900475 :  2.7  ; "Tier 3,  65+ gal"
-                  case  9900576 :  2.7  ; "Tier 3,  80+ gal"
-                  default       :  2
+            if (HPWHCategory == 5 .AND. HPWHTierAndTankSz > 1)
+            then  switch (HPWHTierAndTankSz)
+                     case  9900138 :  2.0  ; "UEF 2,  50 gal"
+                     case  9900787 :  3.1  ; "Tier 4,  40+ gal"
+                     case  9900888 :  3.1  ; "Tier 4,  50+ gal"
+                     case  9900989 :  3.1  ; "Tier 4,  65+ gal"
+                     case  9901090 :  3.1  ; "Tier 4,  80+ gal"
+                     case  9900273 :  2.7  ; "Tier 3,  40+ gal"
+                     case  9900374 :  2.7  ; "Tier 3,  50+ gal"
+                     case  9900475 :  2.7  ; "Tier 3,  65+ gal"
+                     case  9900576 :  2.7  ; "Tier 3,  80+ gal"
+                     default       :  2
                   endswitch
             else if (HPWH_NEEARated < 0.5 .AND. HPWH_ComProduct < 0.5)      ; SAC 5/17/16 - HP2016, Generic   ; HPWH_ComProduct - SAC 02/01/21 (tic #1260)
             then if( IsUEF )
@@ -908,8 +912,10 @@ RULELIST "ProposedInput_DHWEquipment" 0 0 0 0
 						default :   "EF"	
 					endswitch  endif endif  }
 
-  "Set ResWtrHtr:EfficiencyLabel"		ResWtrHtr:EfficiencyLabel	=     ; ensure UEF label for NEEA / generic / tier&tank-size inputs - SAC 11/05/25 (dev #518)
+  ; ensure UEF label for NEEA / generic / tier&tank-size inputs - SAC 11/05/25 (dev #518)
+  "Set ResWtrHtr:EfficiencyLabel"		ResWtrHtr:EfficiencyLabel	=     ; revise for new HPWHCategory 'Residential (Tier, UEF)' - SAC 12/09/26 (tic #844)
     { if ( ( HeaterElementType == 5 .AND. IfValidAnd( HPWH_NEEARated > 0 )==0 .AND. IsUEFHtPump > 0 ) .OR.
+           ( HeaterElementType == 5 .AND. IfValidAnd( HPWHCategory = 5 ) ) .OR.
 			     IsUEF .OR.
            ( HeaterElementType == 5 .AND. HPWHCategory == 1 .AND.
              HPWHBrand == 99 .AND. HPWHModel > 9900000 ) ) then  "Uniform Energy Factor:"
@@ -943,9 +949,10 @@ RULELIST "ProposedInput_DHWEquipment" 0 0 0 0
 	;   endswitch  }
 
 	; SAC 6/27/16 - revised logic in the following rule to ensure TankVolumeRange not > 0 for HPWHs where HPWH_NEEARated is selected (tic #699)
-	"Set ResWtrHtr:TankVolumeRange"		ResWtrHtr:TankVolumeRange	= {		; SAC 6/16/16 - added key to TankVolume range checks: 1=>SmallStor, 2=>LargeStor (tic #661)
-			if (HeaterElementType == 5)
-			then	if (HPWH_NEEARated < 0.5)
+  ; SAC 6/16/16 - added key to TankVolume range checks: 1=>SmallStor, 2=>LargeStor (tic #661)
+	"Set ResWtrHtr:TankVolumeRange"		ResWtrHtr:TankVolumeRange	=  		; revised for HPWH_TierTankUEF - SAC 12/09/26 (tic #844)
+		{	if (HeaterElementType == 5)
+			then	if (HPWH_NEEARated < 0.5 .AND. HPWH_TierTankUEF < 0.5)
 					then  1
 					else  0  endif
 			else	switch (HeaterType)
@@ -1132,8 +1139,20 @@ RULELIST "ProposedInput_DHWEquipment" 0 0 0 0
 	"Default ResWtrHtr:ElecMiniTankPower"		ResWtrHtr:ElecMiniTankPower	= {
       if (AllowElecMiniTank > 0 .AND. HasElecMiniTank > 0) then  100  else  0  endif  }
 
-	"Set ResWtrHtr:EFRangeChkID"			ResWtrHtr:EFRangeChkID			=        ; SAC 6/15/16 - tic #679   ; HPWH_ComProduct - SAC 02/01/21 (tic #1260)
-   {  if (HeaterElementType == 5 .AND. HPWH_NEEARated < 0.5 .AND. HPWH_ComProduct < 0.5) then  1
+	"Set ResWtrHtr:EFRangeChkID"			ResWtrHtr:EFRangeChkID			=        ; SAC 6/15/16 - tic #679   ; HPWH_ComProduct - SAC 02/01/21 (tic #1260)  ; SAC 12/09/26 (dev #844)
+   {  if (HeaterElementType == 5 .AND. HPWHCategory == 5 .AND. HPWHTierAndTankSz > 1)
+      then  switch (HPWHTierAndTankSz)
+               case  9900787 :  8  ; "Tier 4,  40+ gal"
+               case  9900888 :  8  ; "Tier 4,  50+ gal"
+               case  9900989 :  8  ; "Tier 4,  65+ gal"
+               case  9901090 :  8  ; "Tier 4,  80+ gal"
+               case  9900273 :  7  ; "Tier 3,  40+ gal"
+               case  9900374 :  7  ; "Tier 3,  50+ gal"
+               case  9900475 :  7  ; "Tier 3,  65+ gal"
+               case  9900576 :  7  ; "Tier 3,  80+ gal"
+               default       :  1
+            endswitch
+      else if (HeaterElementType == 5 .AND. HPWH_NEEARated < 0.5 .AND. HPWH_ComProduct < 0.5) then  1
       else if (HeaterElementType == 0)
       then  if (     HeaterType ==  6) then  2    ; SAC 12/1/16 - ElecRes SmStor => limit to <= 0.97 per call w/ BW & CB
             else if (HeaterType ==  5) then  3    ; SAC 5/10/17 - ElecRes SmInst EF => limit to <= 1.0 (tic #732)
@@ -1143,7 +1162,7 @@ RULELIST "ProposedInput_DHWEquipment" 0 0 0 0
       else if (HeaterElementType == 1)
       then  if (     HeaterType ==  9) then  6    ; SAC 2/25/20 - Gas ConsumerInst UEF => limit to <= 0.99
             else  0  endif
-      else  0  endif endif endif  }
+      else  0  endif endif endif endif  }
   ; SAC 5/17/16 - HP2016, Generic   ; HPWH_ComProduct - SAC 02/01/21 (tic #1260)
 	"Set ResWtrHtr:ShowEnergyFactor"		ResWtrHtr:ShowEnergyFactor		=     ; show for NEEA / generic / tier & size option - SAC 11/05/25 (dev #518)
    {  if (HeaterElementType == 5 .AND. HPWH_NEEARated < 0.5 .AND. HPWH_ComProduct < 0.5) then  1
@@ -2277,9 +2296,9 @@ RULELIST "ProposedInput_DHWEquipment" 0 0 0 0
          then  HPWHData_NEEA:JA13( "ModelNum", HPWHModel )
          else  0  endif  }
 
-   "Blast ResWtrHtr:JA13UICompliance if invalid"    ResWtrHtr:Action =     ; SAC 01/15/25
+   "Blast ResWtrHtr:JA13UICompliance if invalid"    ResWtrHtr:Action =     ; SAC 01/15/25  ; revised for HPWH_TierTankUEF - SAC 12/07/26 (tic #844)
       {  if ( LocalStatus( JA13UICompliance ) > 4 .AND.
-              ( (IfValidAnd( JA13UICompliance > 0 ) .AND. (HeaterElementType != 5 .OR. HPWHCategory != 1)) .OR.
+              ( (IfValidAnd( JA13UICompliance > 0 ) .AND. (HeaterElementType != 5 .OR. (HPWHCategory != 1 .AND. HPWH_TierTankUEF < 0.5))) .OR.
                 (IfValidAnd( JA13UICompliance < 1 ) .AND. IfValidAnd( DemRespCompat > 0 )) ) )
          then  EvalRulelist( "Blast_DHWHeater_JA13UICompliance", 1 )
          else  UNCHANGED  endif  }
@@ -2290,10 +2309,11 @@ RULELIST "ProposedInput_DHWEquipment" 0 0 0 0
          then  1
          else  0
          endif }
-   "Set ResWtrHtr:JA13ChkBoxStatus"    ResWtrHtr:JA13ChkBoxStatus =     
+   "Set ResWtrHtr:JA13ChkBoxStatus"    ResWtrHtr:JA13ChkBoxStatus =       ; revise for new HPWHCategory 'Residential (Tier, UEF)' - SAC 12/09/26 (tic #844)
       {  if (HeaterElementType == 5 .AND. HPWHCategory == 1 .AND. IfValidAnd( DemRespCompat > 0 ))
          then  1
-         else if (HeaterElementType == 5 .AND. HPWHCategory == 1 .AND. IfValidAnd( DemRespCompat == 0 ))
+         else if ( (HeaterElementType == 5 .AND. HPWHCategory == 1 .AND. IfValidAnd( DemRespCompat == 0 )) .OR.
+                   (HeaterElementType == 5 .AND. HPWHCategory == 5 .AND. HPWHTierAndTankSz > 1000) )
               then 2
               else 0
               endif
@@ -2424,7 +2444,7 @@ RULELIST "ProposedInput_DHWEquipment" 0 0 0 0
          else  UNCHANGED  endif  }
 
 
-   "Set ResWtrHtr:TypeAbbrevStr"    ResWtrHtr:TypeAbbrevStr  =          ; SAC 6/27/20   ; SAC 02/20/21 (tic #1260)
+   "Set ResWtrHtr:TypeAbbrevStr"    ResWtrHtr:TypeAbbrevStr  =          ; SAC 6/27/20   ; SAC 02/20/21 (tic #1260)  ; revised for HPWH_TierTankUEF - SAC 12/09/26 (tic #844)
       {  switch (HeaterElementType)
             case  1 :  ; Gas
                         switch (TankType)
@@ -2458,14 +2478,15 @@ RULELIST "ProposedInput_DHWEquipment" 0 0 0 0
             case  5 :  ; Heat Pump
                         if (IfValidAnd( HPWH_NEEARated > 0 )) then  "HPWH-NEEA"
                         else if (IfValidAnd( HPWH_ComProduct > 0 )) then  "HPWH-Com"
+                        else if (IfValidAnd( HPWH_TierTankUEF > 0 )) then  "HPWH-TierUEF"
                         else if (IfValidAnd( IsUEFHtPump > 0 )) then  "HPWH-UEF"
                         else  "HPWH-EF"
-                        endif endif endif
+                        endif endif endif endif 
             default :  "unrecognized type"
          endswitch  }
    ; added 'JA13' - SAC 02/02/21   ; added rptg of NRes area served - SAC 02/24/23 (tic #3418)
-   "Set ResWtrHtr:TreeDescrip"      ResWtrHtr:TreeDescrip  =            ; added reporting of new AssignedCommonArea - SAC 10/09/24 (tic #3630)
-      {  if (HeaterElementType == 5 .AND. HPWHCategory == 1 .AND. IfValidAnd( DemRespCompat > 0 ))
+   "Set ResWtrHtr:TreeDescrip"      ResWtrHtr:TreeDescrip  =            ; added reporting of new AssignedCommonArea - SAC 10/09/24 (tic #3630)  ; SAC 12/09/26 (tic #844)
+      {  if (HeaterElementType == 5 .AND. (HPWHCategory == 1 .OR. HPWH_TierTankUEF) .AND. IfValidAnd( DemRespCompat > 0 ))
          then  if (Proj:IsComRuleset)
                then  if (IfValidAnd( NumAssignedDUFracs > 0 ) .AND. IfValidAnd( AssignedCommonArea > 1 ))
                      then  Format( "%s, JA13, serving %.0f dwelling unit(s), %s ft2 common area and/or other zones", TypeAbbrevStr, NumAssignedDUFracs, FltToStr( AssignedCommonArea ) )
@@ -2543,12 +2564,12 @@ RULELIST "ProposedInput_DHWEquipment" 0 0 0 0
       ;         "Tank Volume limited to 20 gallons"
          ;      "Tank Volume is limited to 20 gallons (small home electric resistance DHW exception)"
 
-   "Set ResDHWSys:IsNewJA13HPWH - this is a New JA13 (demand responsive) HPWH system flag"   ResDHWSys:IsNewJA13HPWH =        ; SAC 12/23/24 (Res tic #1377)
+   "Set ResDHWSys:IsNewJA13HPWH - this is a New JA13 (demand responsive) HPWH system flag"   ResDHWSys:IsNewJA13HPWH =        ; SAC 12/23/24 (Res tic #1377)  ; SAC 12/09/26 (dev #941)
       {  if ( (Proj:ResCompOptNew == 1 .OR. IfValidAnd( Status = 3 )) .AND.
               CentralRecircType == 0 .AND. LocalCompAssigned( DHWHeater[1] ) == ComponentType( "ResWtrHtr" ))
          then  if (IfValidAnd( DHWHeater[1]:HeaterElementType = 5 ) .AND. IfValidAnd( DHWHeater[1]:IsNew > 0 ) .AND.
-                   IfValidAnd( DHWHeater[1]:HPWHCategory = 1 ) .AND. IfValidAnd( DHWHeater[1]:JA13ChkBoxStatus > 0 ) .AND.
-                   IfValidAnd( DHWHeater[1]:JA13UICompliance > 0 ))
+                   ( IfValidAnd( DHWHeater[1]:HPWHCategory = 1 ) .OR. IfValidAnd( DHWHeater[1]:HPWHCategory = 5 ) ) .AND.
+                   IfValidAnd( DHWHeater[1]:JA13ChkBoxStatus > 0 ) .AND. IfValidAnd( DHWHeater[1]:JA13UICompliance > 0 ))
                then  1  else  0  endif
          else  0  endif  }
 END
@@ -2730,6 +2751,8 @@ RULELIST  "DHWHeater_Default_HPWHFlags" 0 0 0 0
    ; default via enums - ResWtrHtr:HPWHCategory
    "Default ResWtrHtr:HPWH_NEEARated"	ResWtrHtr:HPWH_NEEARated =
       {  if (HeaterElementType == 5 .AND. HPWHCategory == 1) then  1  else  0  endif  }
+   "Default ResWtrHtr:HPWH_TierTankUEF"   ResWtrHtr:HPWH_TierTankUEF =     ; SAC 12/09/26 (tic #844)
+      {  if (HeaterElementType == 5 .AND. HPWHCategory == 5 .AND. HPWHTierAndTankSz > 1000) then  1  else  0  endif  }
    "Default ResWtrHtr:IsUEFHtPump - Whether or not DHW heater is a UEF-rated heat pump"   ResWtrHtr:IsUEFHtPump =
       {  if (HeaterElementType == 5 .AND. HPWHCategory == 3) then  1  else  0  endif  }
    "Default ResWtrHtr:HPWH_ComProduct"	ResWtrHtr:HPWH_ComProduct =

@@ -188,11 +188,13 @@ ENDRULE
 ; NRCC Res DHW
 ; RJH 4/10/23 do not report ResWtrHtr "Residential (NEEA rated) Product" values
 ; RJH 5/03/23 Issue #47 add HeaterElementType == "Heat Pump" condition
+; revised logic to prevent setting Water06_WaterHeaterElectricFiredRatedInput for 'Generic Tier' HPWHs - SAC 12/10/26 (dev #844)
 RULE nrcctblRowWater:Water06_WaterHeaterElectricFiredRatedInput
   ANNUAL_PROPOSED
     if (LocalCompAssigned(noXMLoutput_ResWtrHtrRef)) then if (IfValidAnd(noXMLoutput_ResWtrHtrRef:IsHeatPumpDHWCombo > 0))     ; RJH 12/10/24 added per tic #3629
                                                           then UNDEFINED
-                                                          else if (noXMLoutput_ResWtrHtrRef:HPWHCategory == "Residential (NEEA rated) Product" .AND. noXMLoutput_ResWtrHtrRef:HeaterElementType == "Heat Pump")
+                                                          else if ( (noXMLoutput_ResWtrHtrRef:HPWHCategory == "Residential (NEEA rated) Product" .OR.
+                                                                     noXMLoutput_ResWtrHtrRef:HPWHCategory == "Generic Tier") .AND. noXMLoutput_ResWtrHtrRef:HeaterElementType == "Heat Pump")
                                                                then UNDEFINED
                                                                else if (noXMLoutput_ResWtrHtrRef:HeaterElementType == "Gas") 
                                                                     then UNDEFINED 
@@ -233,12 +235,14 @@ RULE nrcctblRowWater:Water06_NotApplicableMessage
 ENDRULE
 ; RJH 4/10/23 do not report ResWtrHtr "Heat Pump" "Residential (NEEA rated) Product" values
 ; RJH 5/03/23 Issue #47 add HeaterElementType == "Heat Pump" condition
+; revised logic to prevent setting Water07_WaterHeaterRatedInputUnits for 'Generic Tier' HPWHs - SAC 12/10/26 (dev #844)
 RULE nrcctblRowWater:Water07_WaterHeaterRatedInputUnits
   ANNUAL_PROPOSED
     if (LocalCompAssigned(noXMLoutput_ResWtrHtrRef))
     then if (IfValidAnd(noXMLoutput_ResWtrHtrRef:IsHeatPumpDHWCombo > 0))     ; RJH 12/10/24 added per tic #3629
          then UNDEFINED
-         else if (noXMLoutput_ResWtrHtrRef:HPWHCategory == "Residential (NEEA rated) Product" .AND. noXMLoutput_ResWtrHtrRef:HeaterElementType == "Heat Pump")
+         else if ( (noXMLoutput_ResWtrHtrRef:HPWHCategory == "Residential (NEEA rated) Product" .OR.
+                    noXMLoutput_ResWtrHtrRef:HPWHCategory == "Generic Tier") .AND. noXMLoutput_ResWtrHtrRef:HeaterElementType == "Heat Pump")
               then UNDEFINED
               else if (LocalStatus( Water06_WaterHeaterElectricFiredRatedInput ) > 0) 
                    then "kW"
@@ -276,12 +280,14 @@ RULE nrcctblRowWater:Water08_EfficiencyCOP
     else UNDEFINED endif endif
 ENDRULE
 ; NRCC Res DHW
+; revised logic to prevent setting Water08_ThermalEfficiency or Water08_EnergyFactor for 'Generic Tier' HPWHs - SAC 12/10/26 (dev #844)
 RULE nrcctblRowWater:Water08_ThermalEfficiency
   ANNUAL_PROPOSED
     if (LocalCompAssigned(noXMLoutput_ResWtrHtrRef)) 
     then if (IfValidAnd(noXMLoutput_ResWtrHtrRef:IsHeatPumpDHWCombo > 0))     ; RJH 12/10/24 added per tic #3629
          then UNDEFINED
-         else if (noXMLoutput_ResWtrHtrRef:HPWHCategory == "Residential (NEEA rated) Product" .AND. noXMLoutput_ResWtrHtrRef:HeaterElementType == "Heat Pump")
+         else if ( (noXMLoutput_ResWtrHtrRef:HPWHCategory == "Residential (NEEA rated) Product" .OR.
+                    noXMLoutput_ResWtrHtrRef:HPWHCategory == "Generic Tier") .AND. noXMLoutput_ResWtrHtrRef:HeaterElementType == "Heat Pump")
               then UNDEFINED
               else if (LocalStatus( noXMLoutput_ResWtrHtrRef:EfficiencyUnits ) > 0)
                    then if (noXMLoutput_ResWtrHtrRef:EfficiencyUnits == "TE") 
@@ -306,7 +312,8 @@ RULE nrcctblRowWater:Water08_EnergyFactor
     if (LocalCompAssigned(noXMLoutput_ResWtrHtrRef) .AND. LocalStatus( noXMLoutput_ResWtrHtrRef:EfficiencyUnits ) > 0)
     then if (IfValidAnd(noXMLoutput_ResWtrHtrRef:IsHeatPumpDHWCombo > 0))     ; RJH 12/10/24 added per tic #3629
          then UNDEFINED
-         else if (noXMLoutput_ResWtrHtrRef:HPWHCategory == "Residential (NEEA rated) Product" .AND. noXMLoutput_ResWtrHtrRef:HeaterElementType == "Heat Pump") 
+         else if ( (noXMLoutput_ResWtrHtrRef:HPWHCategory == "Residential (NEEA rated) Product" .OR.
+                    noXMLoutput_ResWtrHtrRef:HPWHCategory == "Generic Tier") .AND. noXMLoutput_ResWtrHtrRef:HeaterElementType == "Heat Pump") 
               then UNDEFINED
               else if (noXMLoutput_ResWtrHtrRef:EfficiencyUnits == "EF") 
                    then atof( Format( "%.2f", noXMLoutput_ResWtrHtrRef:EnergyFactor ) ) 
@@ -325,7 +332,8 @@ RULE nrcctblRowWater:Water08_UniformEnergyFactor
          then UNDEFINED
          else if (noXMLoutput_ResWtrHtrRef:HPWHCategory == "Residential (NEEA rated) Product" .AND. noXMLoutput_ResWtrHtrRef:HeaterElementType == "Heat Pump") 
               then UNDEFINED
-              else if (noXMLoutput_ResWtrHtrRef:EfficiencyUnits == "UEF") 
+              else if (noXMLoutput_ResWtrHtrRef:EfficiencyUnits == "UEF" .OR.
+                       (noXMLoutput_ResWtrHtrRef:HPWHCategory == "Generic Tier" .AND. noXMLoutput_ResWtrHtrRef:HeaterElementType == "Heat Pump")) 
                    then atof( Format( "%.2f", noXMLoutput_ResWtrHtrRef:EnergyFactor ) ) 
                    else UNDEFINED
                    endif
@@ -344,6 +352,7 @@ RULE nrcctblRowWater:Water08_NotApplicableMessage
 ENDRULE
 ; RJH 4/10/23 do not report ResWtrHtr "Residential (NEEA rated) Product" values
 ; RJH 5/03/23 Issue #47 add HeaterElementType == "Heat Pump" condition
+; revised logic to hardwire Water09_EfficiencyType to UEF for 'Generic Tier' HPWHs - SAC 12/10/26 (dev #844)
 RULE nrcctblRowWater:Water09_EfficiencyType
   ANNUAL_PROPOSED
     if (LocalCompAssigned(noXMLoutput_ResWtrHtrRef))
@@ -351,6 +360,8 @@ RULE nrcctblRowWater:Water09_EfficiencyType
          then UNDEFINED
          else if (noXMLoutput_ResWtrHtrRef:HPWHCategory == "Residential (NEEA rated) Product" .AND. noXMLoutput_ResWtrHtrRef:HeaterElementType == "Heat Pump")
               then UNDEFINED
+              else if (noXMLoutput_ResWtrHtrRef:HPWHCategory == "Generic Tier" .AND. noXMLoutput_ResWtrHtrRef:HeaterElementType == "Heat Pump")
+              then  "UniformEnergyFactor"
               else if (LocalStatus( Water08_EfficiencyCOP ) > 0) 
                    then "COP"
                    else if (LocalStatus( Water08_ThermalEfficiency ) > 0) 
@@ -364,7 +375,7 @@ RULE nrcctblRowWater:Water09_EfficiencyType
                              endif
                         endif 
                    endif 
-              endif
+              endif endif
          endif
     else if (LocalCompAssigned(noXMLoutput_WtrHtrRef))
          then if (LocalStatus( Water08_EfficiencyCOP ) > 0) 

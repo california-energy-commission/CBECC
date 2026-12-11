@@ -324,17 +324,40 @@ RULE ResWtrHtr:TankType
       ResWtrHtr:ExtInsulRVal
 ENDRULE
 
-; 
-; 0, ResWtrHtr:HPWHCategory
-; 1,    ResWtrHtr:HPWHBrand
-; 1,    ResWtrHtr:HPWHComModel
-; 
-; 0, ResWtrHtr:HPWHBrand
-; 1,    ResWtrHtr:HPWHModel
-; 1,    ResWtrHtr:ASHPType
-; 
-; 0, ResWtrHtr:HPWHComModel
-; 1,    ResWtrHtr:ASHPType
+; more resets - SAC 12/09/26 (dev #844)
+RULE ResWtrHtr:HPWHCategory
+  RESETS
+    ResetTheFollowingWhenThisIsModified
+      ResWtrHtr:HPWHBrand
+      ResWtrHtr:HPWHComModel
+      ResWtrHtr:HPWHTierAndTankSz
+ENDRULE
+
+RULE ResWtrHtr:HPWHTierAndTankSz
+  RESETS
+    ResetTheFollowingWhenThisIsModified
+      ResWtrHtr:EnergyFactor
+ENDRULE
+
+RULE ResWtrHtr:HPWHBrand
+  RESETS
+    ResetTheFollowingWhenThisIsModified
+      ResWtrHtr:HPWHModel
+      ResWtrHtr:ASHPType
+ENDRULE
+
+RULE ResWtrHtr:HPWHModel
+  RESETS
+    ResetTheFollowingWhenThisIsModified
+      ResWtrHtr:JA13UICompliance
+ENDRULE
+
+RULE ResWtrHtr:HPWHComModel
+  RESETS
+    ResetTheFollowingWhenThisIsModified
+      ResWtrHtr:ASHPType
+ENDRULE
+
 ; 
 ; 0, ResWtrHtr:ASHPType
 ; 1,    ResWtrHtr:TankOutside

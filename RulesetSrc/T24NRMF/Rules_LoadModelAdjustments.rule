@@ -232,6 +232,23 @@ RULELIST "LoadModelAdjustments" 1 0 0 0
       then  EvalRulelist( "ResWtrHtr_Remove_UEFRated", 1 )
       else  UNCHANGED  endif  }
 
+  ; "Blast ResWtrHtr:HPWHCategory 'Non-UEF Rated (existing only)' if not a valid selection"  ; SAC 04/08/25
+  ;    ResWtrHtr:Action  = {
+  ;       if (IfValidAnd( Proj:EnergyCodeYearNum >= 2025 ) .AND. IfValidAnd( Proj:RunScope == 1 ) .AND.
+  ;           IfValidAnd( Proj:IsAddAlone < 0.5 ) .AND. IfValidAnd( HPWHCategory = 4 ))
+  ;       then  EvalRulelist( "Blast_DHWHeater_HPWHCategory", 1 )
+  ;       else  UNCHANGED  endif  }
+
+   "Shift ResWtrHtr:HPWHBrand '(generic)' to HPWHCategory 'Generic Tier'"     ; SAC 04/08/25 (tic #1399)  ; SAC 12/09/26 (dev #941)
+      ResWtrHtr:Action  = {
+         if ( ; IfValidAnd( Proj:EnergyCodeYearNum >= 2025 ) .AND.
+             EnumValue( HeaterElementType ) == 5 .AND. EnumValue( HPWHBrand ) == 99 .AND.
+             ( LocalStatus( HPWHCategory) < 1 .OR. EnumValue( HPWHCategory ) == 1 ) )
+         then  if( LocalStatus( JA13UICompliance ) > 4 .AND. IfValidAnd( JA13UICompliance > 0 ) )
+               then  EvalRulelist( "DHWHeater_Reset_Generic_JA13", 1 )
+               else  EvalRulelist( "DHWHeater_Reset_Generic", 1 )  endif
+         else  UNCHANGED  endif  }
+
 ; had to move following rule into ModelBackwardCompat... rule block since defaulting has to be performed to ensure assignment of Spc:ResDHWSysRef - SAC 10/01/21
 ;  "debugging" ResSpcDHWFeatures:Action = { PostMessageToLog( "ResSpcDHWFeatures '%s': Proj:BldgEngyModelVersion=%g | ResDHWSysRef=%s | ResDHWSysRef:CompactDist=%s | UserSpecCompactDist=%g", Name, Proj:BldgEngyModelVersion, ValidOr( ResDHWSysRef:Name, "undefined" ), ValidOr( ResDHWSysRef:CompactDist, "undefined" ), ValidOr( UserSpecCompactDist, -1 ) ) }
 ;   "Hardwire ResSpcDHWFeatures:SpecFxtrDistances for old MFam models w/ compact distribution"   ResSpcDHWFeatures:Action =     ; SAC 10/01/21
@@ -613,6 +630,46 @@ RULELIST "ResWtrHtr_Remove_UEFRated" 1 0 1 1
   "switch ResWtrHtr:HPWHCategory to 'Residential (NEEA rated) Product'"   ResWtrHtr:HPWHCategory  = {  "Residential (NEEA rated) Product"  } 
   "set ResWtrHtr:HPWHBrand to '(generic)'"                                ResWtrHtr:HPWHBrand     = {  "(generic)"  }
   "set ResWtrHtr:HPWHModel to 'Standard Design 50 gal HPWH'"              ResWtrHtr:HPWHModel     = {  "Standard Design 50 gal HPWH"  }
+END
+;*************************************************************************
+
+
+; ;*************************************************************************  ; SAC 04/08/25
+; RULELIST "Blast_DHWHeater_HPWHCategory" 1 0 0 1
+;    ;"post message regarding reset"  ResWtrHtr:Action  = {
+;    ;      PostMessageToLog( "Removing ... '%s' ... .", Name )  } 
+;    "Blast ResWtrHtr:HPWHCategory"   ResWtrHtr:HPWHCategory  = {  UNDEFINED  }
+; END
+; ;*************************************************************************
+
+
+;*************************************************************************  ; SAC 12/09/26 (dev #941)
+RULELIST "DHWHeater_Reset_Generic_JA13" 1 0 1 1
+  "Shift ResWtrHtr:HPWHBrand '(generic)' to HPWHCategory 'Generic Tier'"    ResWtrHtr:Action  = 
+    {  EvalRulelist( "DHWHeater_Reset_Generic", 1 )  }
+  "Hardwire ResWtrHtr:JA13UICompliance"     ResWtrHtr:JA13UICompliance  = {  1  }
+END
+;*************************************************************************  ; SAC 04/08/25
+RULELIST "DHWHeater_Reset_Generic" 1 0 1 1
+   ;"post message regarding reset"  DHWHeater:Action  = {
+   ;      PostMessageToLog( "Removing ... '%s' ... .", Name )  } 
+   "Set ResWtrHtr:HPWHCategory to 'Generic Tier'"        ResWtrHtr:HPWHCategory      = {  5  }  ; "Generic Tier"
+   "Set ResWtrHtr:HPWHTierAndTankSz based on HPWHModel"  ResWtrHtr:HPWHTierAndTankSz =
+      {  if( LocalStatus( HPWHModel ) < 1 ) then  0
+         else  switch( EnumValue( HPWHModel ) )
+                  case  9900138  :  9900138  ; "UEF 2  (50 gal)"
+                  case  9900787  :  9900787  ; "tier 4  (40+ gal)"
+                  case  9900888  :  9900888  ; "tier 4  (50+ gal)"
+                  case  9900989  :  9900989  ; "tier 4  (65+ gal)"
+                  case  9901090  :  9901090  ; "tier 4  (80+ gal)"
+                  case  9900273  :  9900273  ; "tier 3  (40+ gal)"
+                  case  9900374  :  9900374  ; "tier 3  (50+ gal)"
+                  case  9900475  :  9900475  ; "tier 3  (65+ gal)"
+                  case  9900576  :  9900576  ; "tier 3  (80+ gal)"
+                  default        :  0
+               endswitch  endif  }
+   "blast ResWtrHtr:HPWHBrand"      ResWtrHtr:HPWHBrand = {  UNDEFINED  }
+   "blast ResWtrHtr:HPWHModel"      ResWtrHtr:HPWHModel = {  UNDEFINED  }
 END
 ;*************************************************************************
 

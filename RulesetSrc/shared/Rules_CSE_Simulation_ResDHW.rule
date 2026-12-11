@@ -1698,7 +1698,7 @@ RULELIST "CSE_SimulationPrep_DHWHtr_DHWHtr" 1 0 0 1
       ; {  if (ParentCompAssigned( SourceDwellUnitDHW ) > 0 .AND. Proj:IsComRuleset .AND.   - removed check for SourceDwellUnitDHW - SAC 11/02/23
 
    ; SAC 9/10/15   ; SAC 10/25/19 - added use of NonStdTankVolume (Sanden HPWHs in elec central systems only)   ; SAC 3/6/20 - revise logic for multiple central compressor types (Colmac)
-	"Set cseDHWHEATER:whVol"   cseDHWHEATER:whVol	=            ; revised logic for std CHPWH - SAC 07/05/21 (tic #1275)
+	"Set cseDHWHEATER:whVol"   cseDHWHEATER:whVol	=            ; revised logic for std CHPWH - SAC 07/05/21 (tic #1275)  ; revised for HPWH_TierTankUEF - SAC 12/09/26 (tic #844)
    {  if (SourceDHWHeater:HeaterElementType == 5 .AND.
           IfValidAnd( SourceDHWHeater:HPWH_NEEARated > 0 ) .AND.
           IfValidAnd( SourceDHWHeater:CentralHPWHCprsrType > 0 ) .AND.
@@ -1709,8 +1709,9 @@ RULELIST "CSE_SimulationPrep_DHWHtr_DHWHtr" 1 0 0 1
       else if (IfValidAnd( SourceDHWHeater:TankVolume > 0 )==0)
       then  UNDEFINED
       else if (            SourceDHWHeater:HeaterElementType == 5 .AND. 
-               IfValidAnd( SourceDHWHeater:HPWH_NEEARated  < 0.5 ) .AND.
-               IfValidAnd( SourceDHWHeater:HPWH_ComProduct < 0.5 ) )                  ; SAC 02/01/21 (tic #1260)
+               IfValidAnd( SourceDHWHeater:HPWH_NEEARated   < 0.5 ) .AND.
+               IfValidAnd( SourceDHWHeater:HPWH_ComProduct  < 0.5 ) .AND.           ; SAC 02/01/21 (tic #1260)
+               IfValidAnd( SourceDHWHeater:HPWH_TierTankUEF < 0.5 ) ) 
       then  SourceDHWHeater:TankVolume                                            ; Heat Pump WH including UEF rated
       else if ( ( IfValidAnd( SourceDHWHeater:HeaterType = 3 ) == 0 .AND.           ; Not Large Storage AND
                   IfValidAnd( SourceDHWHeater:HeaterType = 6 ) == 0 .AND.           ; Not Consumer Storage (UEF) 
@@ -1722,14 +1723,15 @@ RULELIST "CSE_SimulationPrep_DHWHtr_DHWHtr" 1 0 0 1
    	else  SourceDHWHeater:TankVolume  
       endif endif endif endif  }
 
-	"Set cseDHWHEATER:whEF"  cseDHWHEATER:whEF		=              ; revised to prevent CSE error: whEF (0.98+) must be <= 0.98 when whHeatSrc=ResistanceX - SAC 05/14/24
+	"Set cseDHWHEATER:whEF"  cseDHWHEATER:whEF		=              ; revised to prevent CSE error: whEF (0.98+) must be <= 0.98 when whHeatSrc=ResistanceX - SAC 05/14/24  ; revised for HPWH_TierTankUEF - SAC 12/09/26 (tic #844)
    { if ( IfValidAnd( SourceDHWHeater:EnergyFactor > 0 ) .AND. 
          SourceDHWHeater:HeaterElementType == 5 )                              ; LH 170717 - UEF Rated Heat Pump Water Heater
     then  if( SourceDHWHeater:IsUEF .AND. 
               IfValidAnd( SourceDHWHeater:UEFModelCalcEF > 0 ) )
           then  SourceDHWHeater:UEFModelCalcEF                                     
-          else if( SourceDHWHeater:HPWH_NEEARated  < 0.5 .AND.                 ; LH 170717 - EF Rated Heat Pump Water Heater
-                   SourceDHWHeater:HPWH_ComProduct < 0.5 )                     ; SAC 02/01/21 (tic #1260)
+          else if( SourceDHWHeater:HPWH_NEEARated   < 0.5 .AND.                ; LH 170717 - EF Rated Heat Pump Water Heater
+                   SourceDHWHeater:HPWH_ComProduct  < 0.5 .AND.                ; SAC 02/01/21 (tic #1260)
+                   SourceDHWHeater:HPWH_TierTankUEF < 0.5 )
           then  SourceDHWHeater:EnergyFactor                                        
           else  UNDEFINED
           endif endif
@@ -1753,9 +1755,10 @@ RULELIST "CSE_SimulationPrep_DHWHtr_DHWHtr" 1 0 0 1
     else  UNDEFINED  
     endif endif  }
 
-	"Set cseDHWHEATER:whUEF"      cseDHWHEATER:whUEF  =       ; revised to output whUEF for NEEA / generic / tier & size option heaters - SAC 11/05/25 (dev #518)
+	"Set cseDHWHEATER:whUEF"      cseDHWHEATER:whUEF  =       ; revised to output whUEF for NEEA / generic / tier & size option heaters - SAC 11/05/25 (dev #518)  ; revised for HPWH_TierTankUEF - SAC 12/09/26 (tic #844)
     { if( IfValidAnd( SourceDHWHeater:EnergyFactor > 0 ) .AND.
-          ( IfValidAnd( whType = 5 ) .OR.
+          ( IfValidAnd( whType = 5 ) .OR. 
+            (IfValidAnd( SourceDHWHeater:HPWH_TierTankUEF > 0 ) .AND. IfValidAnd( SourceDHWHeater:HPWHTierAndTankSz = 9900138 )==0) .OR.
             ( IfValidAnd( whType = 1 ) .AND. IfValidAnd( whHeatSrc = 4 ) .AND.
               IfValidAnd( SourceDHWHeater:HPWHBrand = 99 ) .AND. IfValidAnd( SourceDHWHeater:HPWHModel > 9900000 ) .AND.
               IfValidAnd( SourceDHWHeater:HPWHModel != 9900697 ) .AND. IfValidAnd( SourceDHWHeater:HPWHModel != 9900138 ) ) ) )
@@ -1872,18 +1875,19 @@ RULELIST "CSE_SimulationPrep_DHWHtr_DHWHtr" 1 0 0 1
          then  Parent( wsElecMtr )
          else  UNCHANGED  endif  }
 
-
-; SAC 3/19/16 - DHW input generation for new ASHP detailed model
-; SAC 5/19/16 - updated logic w/ HPWH_NEEARated
-; SAC 11/16/17 - updated w/ new NEEA list (tic #927)  - FURTHER UPDATES NEEDED ONCE NEW SIM TYPES IMPLEMENTED IN CSE
-	"Set cseDHWHEATER:whASHPType"		cseDHWHEATER:whASHPType		=     ; added ASHPAutoSize to logic - SAC 07/05/21 (tic #1275)    ; incremented CHPWH ASHPType values by 100 to avoid conflict w/ new Rheem NEEA models - SAC 12/28/22
+  ; SAC 3/19/16 - DHW input generation for new ASHP detailed model
+  ; SAC 5/19/16 - updated logic w/ HPWH_NEEARated
+  ; SAC 11/16/17 - updated w/ new NEEA list (tic #927)  - FURTHER UPDATES NEEDED ONCE NEW SIM TYPES IMPLEMENTED IN CSE
+  ; added ASHPAutoSize to logic - SAC 07/05/21 (tic #1275)    ; incremented CHPWH ASHPType values by 100 to avoid conflict w/ new Rheem NEEA models - SAC 12/28/22
+	"Set cseDHWHEATER:whASHPType"		cseDHWHEATER:whASHPType		=       ; revised for HPWH_TierTankUEF - SAC 12/09/26 (tic #844)
       {  if (SourceDHWHeater:HeaterElementType != 5 .OR.
 				 (IfValidAnd( SourceDHWHeater:ASHPType > 0 )==0 .AND.
               (IfValidAnd( SourceDHWHeater:HPWH_NEEARated  > 0.5 ) .OR.
                IfValidAnd( SourceDHWHeater:HPWH_ComProduct > 0.5 )))) then  UNDEFINED
 			else if (IfValidAnd( SourceDHWHeater:HPWH_NEEARated  > 0.5 )==0 .AND.
-                  IfValidAnd( SourceDHWHeater:HPWH_ComProduct > 0.5 )==0 .AND.
-                  IfValidAnd( SourceDHWHeater:ASHPAutoSize    > 0.5 )==0) then  "Generic"
+                  IfValidAnd( SourceDHWHeater:HPWH_ComProduct  > 0.5 )==0 .AND.
+                  IfValidAnd( SourceDHWHeater:ASHPAutoSize     > 0.5 )==0 .AND.
+                  IfValidAnd( SourceDHWHeater:HPWH_TierTankUEF > 0.5 )==0) then  "Generic"
 			else	switch ( SourceDHWHeater:ASHPType )
 						case  11: "AOSmithPHPT60"		; "AO Smith PHPT 60"
 						case  12: "AOSmithPHPT80"		; "AO Smith PHPT 80"
