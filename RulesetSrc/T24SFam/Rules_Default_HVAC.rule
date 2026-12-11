@@ -2304,7 +2304,11 @@ RULELIST "SetupHVACSys_Round1_HeatPump" 0 0 0 0
 																									else if (Proj:IsStdOrSMFRun .OR. Proj:RunAbbrev == "dr") then  1  else  0  endif endif  }
 	"Set HVACSys:AutoSizeHeat[1]"			HVACSys:AutoSizeHeat[1]			= {	0  }   ; never cause AUTOSIZE to get set for heating portion of HP in CSE
 	"Default HVACSys:AutoSizeCoolInp"	HVACSys:AutoSizeCoolInp			= {	1  }
-	"Set HVACSys:AutoSizeCool[1]"			HVACSys:AutoSizeCool[1]			= {	1  }
+  ; revise logic to ensure AutoSizeCool = 1 for HeatPumpDHWCombo w/ IncludesCooling and = 0 for CUAC and Not IncludesCooling - SAC 12/08/26 (dev #1226)
+  "Set HVACSys:AutoSizeCool[1]"			HVACSys:AutoSizeCool[1]			=
+    {	if( IfValidAnd( HtPumpSystem[1]:Type = 35 ) .AND. IfValidAnd( HtPumpSystem[1]:IncludesCooling > 0 )==0 .AND.
+          IfValidAnd( Proj:CUACReportID > 0 ) ) then  0
+      else  1  endif }
 
 	"Init HVACSys:NumHeatSysUnits"		HVACSys:NumHeatSysUnits			= {	0  }
 	"Init HVACSys:NumCoolSysUnits"		HVACSys:NumCoolSysUnits			= {	0  }
@@ -3842,6 +3846,7 @@ RULELIST "SetupHVACSys_Round2_common" 0 0 0 0
 	"Set HVACSys:ServesHeating"	HVACSys:ServesHeating = {	if (HaveHeating .AND. FloorAreaServed[1] > 0.5) then  1  else  0  endif  }    ; SAC 5/14/19
 
    ; SAC 1/11/14 - added logic to set HaveCooling to 0 when cooling sys type = NoCooling  ; VCHP3 - SAC 05/16/24 (tic #1379)  ; add logic to include check for valid Cap95 - SAC 03/13/25 (tic #1379)
+   ; revise logic to ensure HaveCooling = 1 for HeatPumpDHWCombo w/ IncludesCooling and = 0 for CUAC and Not IncludesCooling - SAC 12/08/26 (dev #1226)
 	"Set HVACSys:HaveCooling"		HVACSys:HaveCooling	=
       {	if (Type < 1) then  0
         else if (Type == 2)
@@ -3849,6 +3854,7 @@ RULELIST "SetupHVACSys_Round2_common" 0 0 0 0
               else if (IfValidAnd( AutoSizeCool[1] > 0.5 ) .OR. IfValidAnd( HtPumpSystem[1]:Type = 33 ) .OR.
                        IfValidAnd( HtPumpSystem[1]:Type = 36 ) .OR. IfValidAnd( ClSysCapacity > 1 ) .OR.
                        IfValidAnd( HtPumpSystem[1]:Cap95 > 100 ) .OR.
+                       (IfValidAnd( HtPumpSystem[1]:Type = 35 ) .AND. IfValidAnd( HtPumpSystem[1]:IncludesCooling > 0 )) .OR.
                        T24RCoolingEquipment:PropEqStd( "CodeBase", Proj:StdDesignBase, "StdVer", Proj:StandardsVersion, "SysType", HtPumpSysTypeAbbrev ) > 0.5)
               then  1
               else  0

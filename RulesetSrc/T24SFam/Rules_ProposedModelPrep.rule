@@ -595,12 +595,14 @@ RULELIST "SetupProposedHVAC" 1 0 0 1
     else 0
     endif }
 
-; SAC 5/14/13 - moved here from below to always create split AC in this situation (GC issue #95)
-; SAC 5/27/14 - revised process of creating cool equipment when no cooling equipment is specified to facilitate proper reporting of no-cooling models in CF1R
-; SAC 7/29/15 - changes to prevent creation of cooling equipment for proposed model (based on NoPropCoolingSim)
+  ; SAC 5/14/13 - moved here from below to always create split AC in this situation (GC issue #95)
+  ; SAC 5/27/14 - revised process of creating cool equipment when no cooling equipment is specified to facilitate proper reporting of no-cooling models in CF1R
+  ; SAC 7/29/15 - changes to prevent creation of cooling equipment for proposed model (based on NoPropCoolingSim)
+  ; prevent creation of cooling systems when performing CUAC analysis - SAC 12/08/26 (dev #1226)
   "Set HVACSys:CoolSysPropCr8 - flag indicating when cooling equipment is created for proposed simulation"
     HVACSys:CoolSysPropCr8	= {	
-    if( ( Type == 1 .OR. Type == 3 ) .AND. FloorAreaServed[1] > 0.1 .AND. IfValidAnd( NoPropCoolingSim > 0 ) == 0 )
+    if( IfValidAnd( Proj:CUACReportID > 0 ) ) then  0
+    else if( ( Type == 1 .OR. Type == 3 ) .AND. FloorAreaServed[1] > 0.1 .AND. IfValidAnd( NoPropCoolingSim > 0 ) == 0 )
     then if (LocalCompAssigned( CoolSystem[1] ) == 0)
       then 1
       else if (CoolSystem[1]:Type < 2 .AND. LocalCompAssigned( HeatSystem[1] ) > 0)
@@ -612,8 +614,7 @@ RULELIST "SetupProposedHVAC" 1 0 0 1
       else 0  
       endif endif
     else 0  
-    endif  }
-    
+    endif endif  }
 	"Add CoolSystem to any systems requiring it"
 	HVACSys:CoolSystem[1]	= {	
 		if (CoolSysPropCr8 < 0.1) 

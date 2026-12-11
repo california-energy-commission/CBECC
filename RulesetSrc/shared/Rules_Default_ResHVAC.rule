@@ -1380,6 +1380,7 @@ RULELIST "Default_AllHVAC" 0 0 0 0
 																														else	UNCHANGED  endif endif  }
 
    ; SAC 5/24/19 - added new flag indicating whether the DwellUnitType has mechanical cooling equip
+   ; revise logic to ensure HaveCooling = 1 for HeatPumpDHWCombo w/ IncludesCooling and = 0 for CUAC and Not IncludesCooling - SAC 12/08/26 (dev #1226)
    "Set DwellUnitType:HaveCooling"     DwellUnitType:HaveCooling  =
       {  if (HVACSysType == 1 .OR. HVACSysType == 3)
          then  if (NumCoolEquipTypes < 1 .OR. LocalCompAssigned( HVACCoolRef[1] ) < 1) then  0
@@ -1387,7 +1388,9 @@ RULELIST "Default_AllHVAC" 0 0 0 0
                else  1  endif endif
          else  if (NumHtPumpEquipTypes < 1 .OR. LocalCompAssigned( HVACHtPumpRef[1] ) < 1) then  0
                else if (HVACHtPumpRef[1]:Type < 1) then  0
-               else  1  endif endif
+               else if (IfValidAnd( HVACHtPumpRef[1]:Type = 36 ) .AND. IfValidAnd( HVACHtPumpRef[1]:IncludesCooling > 0 )==0 .AND.
+                        IfValidAnd( Proj:CUACReportID > 0 )) then  0
+               else  1  endif endif endif
          endif  }
 
 	"Set DwellUnitType:AddlEquipLabel"		DwellUnitType:AddlEquipLabel	= {	if (NumHeatEquipTypes > 1 .OR. NumHtPumpEquipTypes > 1 .OR. NumCoolEquipTypes > 1)
@@ -2312,7 +2315,11 @@ RULELIST "SetupHVACSys_Round1_HeatPump" 0 0 0 0
                                     ResProj:RunAbbrev == "S" .OR. ResProj:RunAbbrev == "smf" .OR. ResProj:RunAbbrev == "dr")) then  1  else  0  endif endif  }
 	"Set ResHVACSys:AutoSizeHeat[1]"			ResHVACSys:AutoSizeHeat[1]			= {	0  }   ; never cause AUTOSIZE to get set for heating portion of HP in CSE
 	"Default ResHVACSys:AutoSizeCoolInp"	ResHVACSys:AutoSizeCoolInp			= {	1  }
-	"Set ResHVACSys:AutoSizeCool[1]"			ResHVACSys:AutoSizeCool[1]			= {	1  }
+  ; revise logic to ensure AutoSizeCool = 1 for HeatPumpDHWCombo w/ IncludesCooling and = 0 for CUAC and Not IncludesCooling - SAC 12/08/26 (dev #1226)
+  "Set ResHVACSys:AutoSizeCool[1]"			ResHVACSys:AutoSizeCool[1]			=
+    {	if( IfValidAnd( HtPumpSystem[1]:Type = 35 ) .AND. IfValidAnd( HtPumpSystem[1]:IncludesCooling > 0 )==0 .AND.
+          IfValidAnd( Proj:CUACReportID > 0 ) ) then  0
+      else  1  endif }
 
 	"Init ResHVACSys:NumHeatSysUnits"		ResHVACSys:NumHeatSysUnits			= {	0  }
 	"Init ResHVACSys:NumCoolSysUnits"		ResHVACSys:NumCoolSysUnits			= {	0  }
@@ -4717,6 +4724,7 @@ RULELIST "SetupHVACSys_Round2_common" 0 0 0 0
 	"Set ResHVACSys:ServesHeating"	ResHVACSys:ServesHeating = {	if (HaveHeating .AND. FloorAreaServed[1] > 0.5) then  1  else  0  endif  }    ; SAC 5/14/19
 
    ; SAC 1/11/14 - added logic to set HaveCooling to 0 when cooling sys type = NoCooling  ; VCHP3 - SAC 05/16/24 (tic #1379)  ; add logic to include check for valid Cap95 - SAC 03/13/25 (tic #1379)
+   ; revise logic to ensure HaveCooling = 1 for HeatPumpDHWCombo w/ IncludesCooling and = 0 for CUAC and Not IncludesCooling - SAC 12/08/26 (dev #1226)
 	"Set ResHVACSys:HaveCooling"		ResHVACSys:HaveCooling	=
       { if (Type < 1) then  0
         else if (Type == 2)
@@ -4724,7 +4732,8 @@ RULELIST "SetupHVACSys_Round2_common" 0 0 0 0
               else if (IfValidAnd( AutoSizeCool[1] > 0.5 ) .OR. IfValidAnd( HtPumpSystem[1]:Type = 33 ) .OR.
                        IfValidAnd( HtPumpSystem[1]:Type = 36 ) .OR. IfValidAnd( ClSysCapacity > 1 ) .OR.
                        IfValidAnd( HtPumpSystem[1]:Cap95 > 100 ) .OR.
-							  T24RCoolingEquipment:PropEqStd( "CodeBase", Proj:StdDesignBase, "StdVer", ResProj:StdsVersionYr, "SysType", HtPumpSysTypeAbbrev ) > 0.5)
+                       ( IfValidAnd( HtPumpSystem[1]:Type = 35 ) .AND. IfValidAnd( HtPumpSystem[1]:IncludesCooling > 0 ) ) .OR.
+                       T24RCoolingEquipment:PropEqStd( "CodeBase", Proj:StdDesignBase, "StdVer", ResProj:StdsVersionYr, "SysType", HtPumpSysTypeAbbrev ) > 0.5)
               then  1
               else  0
               endif endif
