@@ -299,17 +299,35 @@ RULE NEW AirSys:HRRHtRcvryEffAdj
     endif
 ENDRULE
 
+RULE NEW ThrmlZn:EnableExhHtRcvryRefInput
+  DATATYPE
+    Integer
+  LONGFORM
+    EnableExhaustHeatRecoveryReferenceInput
+  DESCRIPTION
+    "The flag that indicates the user can specify an exhaust heat recovery reference."
+  INPUTCLASS 
+    NotInput        
+  DEFAULT
+    if( IfValidAnd( ExhSysRef:IsExhSys = 1 ) )
+    then  1
+    else  0
+    endif
+ENDRULE
+
 // Exhaust heat recovery connection
 RULE ThrmlZn:ExhHtRcvryRef
   DEFAULT
     if( ExhFlow > 0 .AND.
-        LocalCompAssigned( ExhSysRef ) )
+        LocalCompAssigned( ExhSysRef ) .AND. 
+        EnableExhHtRcvryRefInput > 0 )
     then  UNCHANGED
     else  UNDEFINED
     endif
   SIZING
     if( ExhFlow > 0 .AND.
-        LocalCompAssigned( ExhSysRef ) )
+        LocalCompAssigned( ExhSysRef ) .AND. 
+        EnableExhHtRcvryRefInput > 0 )
     then  ExhHtRcvryRef
     else  UNDEFINED
     endif
@@ -335,11 +353,14 @@ RULE NEW HtRcvry:RcvryFromExhSys
     else  0
     endif
   CHECKSIM
-    if( CountRefs( ThrmlZn:ExhHtRcvryRef ) > 7 )
+    if( CountRefs( ThrmlZn:ExhHtRcvryRef ) > 0 .AND. IfValidAnd( AirSys:ExhFanCap > 0 ) )
+    then  PostError( "Air system '%s' is connected to one or more local exhaust fans. Connecting 
+                      local exhaust fans to a central exhaust fan is not supported.", AirSys:Name )
+    else if( CountRefs( ThrmlZn:ExhHtRcvryRef ) > 7 )
     then  PostError( "Heat recovery '%s' is connected to more than 7 zone exhausts which is not
                       supported, currently.", name )
     else  UNCHANGED
-    endif
+    endif endif
   ANNUAL
     if( SumRevRef( ThrmlZn:ExhHtRcvryRef, ThrmlZn:ExhFlow ) > 0 )
     then  1

@@ -4364,7 +4364,7 @@
 1,           "DayltgMaxGlrIdx",           BEMP_Flt,  1,  0,  1,   Pres, "",                0,  0,                              3008, "DaylightngMaximumGlareIndex",  "" 
 
 ; Zone Exhaust
-1,           "ExhSysRef",                 BEMP_Obj,  1,  0,  0,   Opt,  "",                0,  2, "AirSys", 31, "Type", "ZnSys", 31, "Type",        10001, "ExhaustSystemReference",  ""
+1,           "ExhSysRef",                 BEMP_Obj,  1,  0,  0,   Opt,  "",                0,  2, "AirSys", 1, "CanServeAsExhSys", "ZnSys", 1, "CanServeAsExhSys",        10001, "ExhaustSystemReference",  ""
 1,           "ExhFlow",                   BEMP_Flt,  1,  0,  0,  NInp,  "cfm",             0,  0,                              3008, "ExhaustFlow",  "" 
 1,           "MinExhFlow",                BEMP_Flt,  1,  0,  0,  NInp,  "cfm",             0,  0,                              3008, "MinimumExhaustFlow",  "" 
 1,           "ExhCtrlMthd",               BEMP_Sym,  1,  0,  0,   Opt,  "",                0,  0,                              3008, "ExhaustControlMethod",  ""
@@ -4522,6 +4522,7 @@
 1,           "ExhOperMode",                   BEMP_Sym,  1,  0,  0,   Opt,  "",                0,  0,                              3008, "ExhaustOperationMode",                               ""
 1,           "ExhFlowSchRef",                 BEMP_Obj,  1,  0,  0,   Opt,  "",                0,  1, "Schedule",   1, "Type",     3008, "ExhaustFlowScheduleReference",                       "" 
 1,           "ExhCtrlMthd",                   BEMP_Sym,  1,  0,  0,   Opt,  "",                0,  0,                              3008, "ExhaustControlMethod",                               ""
+1,           "CanServeAsExhSys",              BEMP_Sym,  1,  0,  0,   Opt,  "",                0,  0,                              3008, "CanServeAsExhaustSystem",                            ""
 1,           "LabFumeHoodDens",               BEMP_Flt,  1,  0,  0,   Opt,  "",                0,  0,                              3008, "LaboratoryFumeHoodDensity",           ""
 1,           "LabExhHasAnemometerCtrl",       BEMP_Int,  1,  0,  0,   Opt,  "",                0,  0,                              3008, "LaboratoryExhaustHasAnemometerControl",              ""
 1,           "LabExhHasContaminantCtrl",      BEMP_Int,  1,  0,  0,   Opt,  "",                0,  0,                              3008, "LaboratoryExhaustHasContaminantControl",             ""
@@ -4785,6 +4786,7 @@
 1,           "ExhOperMode",                   BEMP_Sym,  1,  0,  0,   Opt,  "",                0,  0,                              3008, "ExhaustOperationMode",  ""
 1,           "ExhFlowSchRef",                 BEMP_Obj,  1,  0,  0,   Opt,  "",                0,  1, "Schedule",   1, "Type",     3008, "ExhaustFlowScheduleReference",  "" 
 1,           "ExhCtrlMthd",                   BEMP_Sym,  1,  0,  0,   Opt,  "",                0,  0,                              3008, "ExhaustControlMethod",  ""
+1,           "CanServeAsExhSys",              BEMP_Sym,  1,  0,  0,   Opt,  "",                0,  0,                              3008, "CanServeAsExhaustSystem",                            ""
 1,           "LabFumeHoodDens",               BEMP_Flt,  1,  0,  0,   Opt,  "",                0,  0,                              3008, "LaboratoryFumeHoodDensity",           ""
 1,           "LabExhHasAnemometerCtrl",       BEMP_Int,  1,  0,  0,   Opt,  "",                0,  0,                              3008, "LaboratoryExhaustHasAnemometerControl",              ""
 1,           "LabExhHasContaminantCtrl",      BEMP_Int,  1,  0,  0,   Opt,  "",                0,  0,                              3008, "LaboratoryExhaustHasContaminantControl",             ""

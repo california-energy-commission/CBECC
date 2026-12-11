@@ -855,7 +855,7 @@ RULE ZnSys:ExhFanCap
   INPUTCLASS 
     NotInput         
   DEFAULT
-    if( IsExhSys > 0 )
+    if( CanServeAsExhSys = "Yes" )
     then  if( Type = "VentilationOnly" )
           then  RtdFlowCap
           else  SumChildren( Fan:FlowCap )

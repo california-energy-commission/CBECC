@@ -401,6 +401,35 @@ RULE NEW ZnSys:IsExhSys
 ENDRULE
 
 // -----------------------------------------------------------------------------
+// Whether system is modeled as an exhaust system
+RULE AirSys:CanServeAsExhSys
+  DESCRIPTION
+    "A flag that indicates whether the system can serve as an exhaust system."
+  INPUTCLASS 
+    NotInput
+  DEFAULT
+    if( Type = "Exhaust" .OR.
+        ( IfValidAnd( IsAllOA = 1 ) .AND. IfValidAnd( ExhFanCap > 0 ) ) )
+    then  "Yes"
+    else  "No"
+    endif
+ENDRULE
+RULE ZnSys:CanServeAsExhSys
+  DESCRIPTION
+    "A flag that indicates whether the system can serve as an exhaust system."
+  INPUTCLASS 
+    NotInput
+  DEFAULT
+    if( Type = "Exhaust" .OR. 
+        ( Type = "VentilationOnly" .AND. ExhSysType = "ExhaustOnly" ) .OR.
+        ( Type = "VentilationOnly" .AND. ExhSysType = "Balanced" ) .OR.
+        ( Type = "VentilationOnly" .AND. ExhSysType = "HeatRecovery" ) )
+    then  "Yes"
+    else  "No"
+    endif
+ENDRULE
+
+// -----------------------------------------------------------------------------
 // Whether system is referenced as an exhaust system and serves and residential zone
 RULE NEW AirSys:IsResExhSys
   DATATYPE

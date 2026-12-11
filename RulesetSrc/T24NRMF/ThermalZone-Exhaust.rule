@@ -43,12 +43,10 @@ RULE ThrmlZn:ExhSysRef
     if( IfValidAnd( ExhFlow > 0 ) .AND.
         LocalCompAssigned( VentSysRef ) )
     then  if( IfValidAnd( VentSysRef:Type = "Exhaust" ) .OR.
-              ( IfValidAnd( VentSysRef:Type = "VentilationOnly" ) .AND. 
-                IfValidAnd( VentSysRef:ExhSysType = "ExhaustOnly" ) ) .OR.
-              ( IfValidAnd( VentSysRef:IsAllOA > 0 ) .AND. 
+              ( IfValidAnd( VentSysRef:CanServeAsExhSys = "Yes" ) .AND.
                 IfValidAnd( VentSysRef:ExhFanCap >= ExhFlow ) ) )
           then  // VentSys is a) Exhaust, b) VentOnly and not SupplyOnly, or 
-                //c) zone has ExhFlow and DOAS is 100% OA w/ ret fan
+                //c) zone has ExhFlow and DOAS is 100% OA w/ exhaust fan
                 VentSysRef
           else  UNCHANGED
           endif

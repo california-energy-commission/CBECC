@@ -5612,6 +5612,11 @@
 2,             13,    "Balanced"
 2,             14,    "HeatRecovery"
 
+0, AirSys:CanServeAsExhSys, 0
+0, ZnSys:CanServeAsExhSys, 0
+2,              0,    "No"
+2,              1,    "Yes"
+
 ; ======= AirSys =======
 0, AirSys:NightCycleFanCtrl,  3
 1,    AirSys:Type,  1,  3   ; PVAV 
