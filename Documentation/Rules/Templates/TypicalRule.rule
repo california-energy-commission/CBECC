@@ -1,0 +1,31 @@
+; Typical property-rule template (NRMF). Specification: Documentation/Rules/rules.md
+; Copy the RULE block for an ordinary property that already exists in BEMBase.
+; New property, checks, resets, ranges, enumerations, or labels: see BlankRule.rule.
+; Delete these ';' lines before committing.
+;
+; Examples in RulesetSrc (search for the rule name):
+;   T24NRMF/Project-General.rule   RULE Proj:GeometryInpType
+;     This shape, plus an OPTION list. SIZING and ANNUAL are u:GeometryInpType.
+;   T24NRMF/Project-General.rule   RULE Proj:DisableDayltgCtrls
+;     Same shape; SIZING and ANNUAL return UNDEFINED instead of copying.
+;   T24NRMF/Project-General.rule   RULE NEW Proj:IsDetailedGeometry
+;     The small new-property form. BlankRule.rule covers that.
+;
+; u:Property reads Property from the user model. u: is the prefix of the USER copy,
+; the model the user entered (TRANSFORMATIONS: USER u). Property is the name after the
+; colon on the RULE line. On SIZING and ANNUAL it copies that value forward instead of
+; recomputing it. Other prefixes, and a bare name, are explained in BlankRule.rule.
+
+// ********** <Name of Building Descriptor> ************************************
+RULE Class:Property
+  DESCRIPTION
+    ""
+  INPUTCLASS
+    Optional
+  DEFAULT
+    UNCHANGED
+  SIZING
+    u:Property
+  ANNUAL
+    u:Property
+ENDRULE

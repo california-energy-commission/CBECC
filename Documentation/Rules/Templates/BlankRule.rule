@@ -1,0 +1,205 @@
+; Thorough property-rule template (NRMF). Specification: Documentation/Rules/rules.md
+; For an ordinary property, start from TypicalRule.rule instead.
+;
+; Lines that start with ';' are instructions or alternatives: delete them before committing.
+; Keep the '//' comments.
+;
+; File name: <AcmSection>-<Description>.rule, CamelCase, no spaces
+;   (HVACSecondary-CoolingCoil-General.rule). Register it under RULEFILES in T24N_YYYY.txt.
+; Keep lines inside a rule block to about 80 characters.
+;
+; The skeleton below is a RULE NEW, which declares the property. For a property that
+; already exists in BEMBase, change "RULE NEW" to "RULE" and delete DATATYPE, LONGFORM,
+; and SHORTFORM. Live keywords are the ones most rules need; the rest are commented out.
+;
+; Examples in RulesetSrc (search for the rule name):
+;   T24NRMF/Project-General.rule   RULE Proj:GeometryInpType
+;     A property already in BEMBase: OPTION, DEFAULT, then SIZING and ANNUAL copy u:.
+;   T24NRMF/Project-General.rule   RULE NEW Proj:IsDetailedGeometry
+;     Declares an Integer, NotInput. DEFAULT computes it; SIZING and ANNUAL copy u:.
+;   T24NRMF/Battery.rule   RULE NEW Spc:T24BattEngyCap
+;     LONGFORM, UNITS, and a labelled DEFAULT above the general one.
+;     That rule still has REFERENCE. Do not copy it. REFERENCE is phased out.
+;
+; Keyword            Used in        Value
+; -----------------  -------------  -----------------------------------------------------
+; RULESETS           RULE/RULE NEW  Manifest LABELS (T24N, S901G), one per line. Must be the
+;                                   first keyword in the block. Omitted = every ruleset
+; DATATYPE           RULE NEW only  Integer, String, Float, Enumeration (symbols from
+;                                   OPTION), or an object class name (a reference that only
+;                                   that class may fill)
+; LONGFORM           RULE NEW only  CamelCase long name; the RULE NEW line gives the short one
+; SHORTFORM          RULE NEW only  Short name; current rules use LONGFORM instead
+; DESCRIPTION        RULE/RULE NEW  ACM or SDD definition, quoted
+; HELP               RULE/RULE NEW  Applicability and guidance, quoted
+; REFERENCE          RULE/RULE NEW  Phased out. Was a document and section, such as
+;                                   ACM-5.7.1. Do not add it. Remove it when editing
+;                                   a rule that still has one. ACM section numbers change.
+; UNITS              RULE/RULE NEW  Must match the data-model XML schema. Makes a RULE NEW Float
+; OPTION             RULE/RULE NEW  Enumeration symbols, one per line. Overrides BEMEnums
+; REPORTPRECISION    RULE/RULE NEW  Decimals in AnalysisResults.xml: 3 = 0.xxx, 0 = x,
+;                                   -1 = x0, -9 = unused
+; PREVIOUSNAMES      RULE only      Names in earlier rulesets; none may be a keyword like HELP.
+;                                   The compiler ignores it on a RULE NEW
+; INPUTCLASS         RULE/RULE NEW  Compulsory, Required, CondRequired, Optional, Default,
+;                                   Prescribed, or NotInput. CriticalDefault is not supported.
+;                                   NotInput can take, on the same line, AllowUIReset (the
+;                                   default), ErrorIfInput, or IgnoreUserInput, then a quoted
+;                                   log message: NotInput  IgnoreUserInput  "Removed in <ver>"
+; MINIMUM, MAXIMUM   RULE/RULE NEW  Float/Integer. Outside the range is an error
+; COMMONMINIMUM,     RULE/RULE NEW  Float/Integer. Outside the range asks for documentation
+;   COMMONMAXIMUM
+; RESETS             RULE/RULE NEW  UI only. BEMBase properties on this same object (a RULE NEW
+;                                   property is not found), under
+;                                   ResetTheFollowingWhenThisIsModified (the default) or
+;                                   ResetThisWhenTheFollowingIsModified
+;
+; Clauses            Used in        Body (one expression, no braces)
+; -----------------  -------------  -----------------------------------------------------
+; DEFAULT            RULE/RULE NEW  Value when the user model has none
+; PREANALYSISCHECK   RULE/RULE NEW  Runs before analysis, usually EvalRulelist( "ListName" )
+; SIZING             RULE/RULE NEW  Both sizing copies
+; SIZING_PROPOSED,   RULE/RULE NEW  One sizing copy. Put it above SIZING
+;   SIZING_BASELINE
+; ANNUAL             RULE/RULE NEW  Both annual copies
+; ANNUAL_PROPOSED,   RULE/RULE NEW  One annual copy. Put it above ANNUAL
+;   ANNUAL_BASELINE
+; CHECKCODE          RULE/RULE NEW  UNCHANGED, PostError (blocks compliance), or PostWarning
+; CHECKSIM           RULE/RULE NEW  Same, for simulation checks
+; NRCCPRF            RULE/RULE NEW  Runs after results, before the NRCC-PRF XML export
+; REPORT             RULE/RULE NEW  CSV model report, compiled into rl_REPORT. A typical
+;                                   property does not have one. See how-rules-run.md.
+;
+; u:Property, on the SIZING and ANNUAL lines below, reads Property from the user model.
+;   u: is the prefix of the USER copy, the model the user entered. The manifest declares
+;   it in TRANSFORMATIONS (USER u). Property stands for the name after the colon on the
+;   RULE line, so Proj:GeometryInpType is written u:GeometryInpType.
+;   Used on SIZING and ANNUAL, it copies the user value onto those copies instead of
+;   recomputing it. A bare name, with no prefix, reads the copy currently being filled.
+;   zp: zb: ap: ab: read one sizing or annual copy, and z: a: read whichever sizing or
+;   annual copy is being filled. Only prefixes declared in TRANSFORMATIONS exist.
+;   See Documentation/Rules/how-rules-run.md.
+;
+; Any clause, and keywords such as INPUTCLASS, can take a label (DEFAULT : T24N) so it is used only when the
+; manifest LABELS include it. The first matching one wins and later ones are skipped, so
+; put a labelled or single-copy clause above the general one.
+;
+; Comment placement inside the block:
+; - Never put a ';' comment on the RULE line; the compiler reads it as rule text.
+; - DATATYPE, LONGFORM, SHORTFORM, PREVIOUSNAMES, MINIMUM, MAXIMUM, COMMONMINIMUM,
+;   COMMONMAXIMUM, RESETS, and NotInput with items read every line up to the next keyword.
+;   When you use one, delete any ';' or '//' lines between it and the next keyword.
+
+// <ACM Section> - <Topic>
+//
+// -------------------------------------------------------------------------
+//  Copyright (c) YYYY-YYYY, California Energy Commission
+//  All rights reserved.
+//  Redistribution and use in source and binary forms, with or without
+//  modification, are permitted provided that the following conditions are
+//  met:
+//
+//    * Redistributions of source code must retain the above copyright
+//  notice, this list of conditions and the following disclaimer.
+//    * Redistributions in binary form must reproduce the above copyright
+//  notice, this list of conditions and the following disclaimer in
+//  the documentation and/or other materials provided with the
+//  distribution.
+//    * Neither the name of the California Energy Commission nor the names of its
+//  contributors may be used to endorse or promote products
+//  derived from this software without specific prior written
+//  permission.
+//
+//  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS
+//  IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED
+//  TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A
+//  PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL CALIFORNIA ENERGY COMMISSION
+//  BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+//  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+//  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+//  BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+//  WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR
+//  OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF
+//  ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+// -------------------------------------------------------------------------
+
+//  This rule file addresses the following building descriptors:
+//  Section X.X.X - ACM Section Name
+//      Descriptor 1
+//      Descriptor 2
+
+// TO DO:
+// ISSUE:
+
+
+// ---------- Section X.X.X - ACM Section Name ---------------------------------
+
+// ********** <Name of Building Descriptor> ************************************
+RULE NEW Class:Property
+;  RULESETS
+;    T24N
+; RULE NEW only: SHORTFORM, DATATYPE, and LONGFORM. Delete them for a RULE.
+; Every keyword after LONGFORM is RULE or RULE NEW, except PREVIOUSNAMES (RULE only).
+;  SHORTFORM
+;    PropShort
+  DATATYPE
+    Integer
+  LONGFORM
+    PropertyLongName
+  DESCRIPTION
+    ""
+  HELP
+    ""
+;  REFERENCE is phased out. Do not add it. Remove it from a rule you are editing.
+;  UNITS
+;    cfm
+;  OPTION
+;    Symbol1
+;    Symbol2
+;  REPORTPRECISION
+;    2
+;  PREVIOUSNAMES
+;    OldPropertyName
+  INPUTCLASS
+    NotInput
+;  MINIMUM
+;    0
+;  MAXIMUM
+;    100
+;  COMMONMINIMUM
+;    0
+;  COMMONMAXIMUM
+;    100
+;  RESETS
+;    ResetTheFollowingWhenThisIsModified
+;      OtherProperty1
+;    ResetThisWhenTheFollowingIsModified
+;      OtherProperty2
+;  DEFAULT : T24N
+;    UNCHANGED
+  DEFAULT
+    UNCHANGED
+;  PREANALYSISCHECK
+;    EvalRulelist( "ListName" )
+;  SIZING_PROPOSED
+;    u:Property
+;  SIZING_BASELINE
+;    u:Property
+  SIZING
+    u:Property
+;  ANNUAL_PROPOSED
+;    u:Property
+;  ANNUAL_BASELINE
+;    u:Property
+  ANNUAL
+    u:Property
+  CHECKCODE
+    UNCHANGED
+;  CHECKSIM
+;    if( Property < 0 )
+;    then  PostError( "Object '%s' has a negative Property.", Name )
+;    else  UNCHANGED
+;    endif
+;  NRCCPRF
+;    UNCHANGED
+ENDRULE

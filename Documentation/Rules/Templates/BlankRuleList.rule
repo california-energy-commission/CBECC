@@ -1,0 +1,42 @@
+; Rulelist template (T24SFam and shared/). Specification: Documentation/Rules/rulelists.md
+; Lines that start with ';' are instructions; delete them before committing. Keep '//' comments.
+;
+; File name: Rules_<phase>_<system>.rule (Rules_Default_HVAC.rule).
+; Register it with RULEFILE in Rules-YYYY.txt (SFam) or RULELISTFILES in T24N_YYYY.txt (NRMF).
+; A shared/ file goes in every manifest that should ship it.
+;
+; The four flags after the list name are 0 or 1:
+;   1  1 = evaluate every rule regardless of input class
+;      0 = skip values that are library- or user-defined, unless the input class is Prescribed or NotInput
+;   2  1 = the list may be evaluated more than once (library imports during evaluation)
+;   3  1 = values written by the list are user-defined; 0 = ruleset-defined
+;   4  1 = suppress SetBDData resets (Resets.txt); 0 = normal resets
+;
+; Each rule: "id string"  Class:Property[index] = { expression }
+;   The id is required. Braces are required, even for a constant.
+;   [index] is required for an array property and not allowed otherwise; it is 1-based.
+; Reserved results: UNCHANGED (leave the value), UNDEFINED (clear it), NONE (no object).
+;
+; Examples in RulesetSrc (search for the list name):
+;   T24SFam/Rules_Default_OtherZone.rule   RULELIST "ProposedInput_OtherZone" 0 0 0 0
+;     A normal defaulting list: quoted id, Class:Property, expression in braces.
+;   shared/Rules_CUAC.rule   for:#S=(1to2)  for:#Bin=(1to5)
+;     One rule repeated over a range. Search for Bin1-5SeasonalCost.
+;   T24NRMF/Multifam-BackwardCompatRuleLists.rule   RULELIST "ComMFam_BackwardCompat" 1 0 1 1
+;     Overwrites user input, marks the result user-defined, and skips resets.
+
+// <Topic>
+//
+// TO DO:
+// ISSUE:
+
+RULELIST "ListName" 0 0 0 0
+
+   "Describe the assignment"    Class:Property  =
+      {  UNCHANGED  }
+
+;  Repeat one rule over a range; #S is substituted in the property path:
+;  "Describe the assignment"  for:#S=(1to2)  Class:Property[#S]  =
+;     {  UNCHANGED  }
+
+END
