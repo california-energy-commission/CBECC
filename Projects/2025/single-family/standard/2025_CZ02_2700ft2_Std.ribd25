@@ -3,9 +3,9 @@ RulesetFilename   "CA Res 2025.bin"
 Proj   "2025 Prototype"  
    BEMVersion = 12
    CreateDate = 1750727471
-   ModDate = 1791997490
-   SoftwareVersion = "CBECC 2025.3.0 (1418)"
-   SoftwareVersionDetail = "CBECC 2025.3.0 (1418)"
+   ModDate = 1797445824
+   SoftwareVersion = "CBECC 2025.3.0"
+   SoftwareVersionDetail = "CBECC 2025.3.0 (1419)"
    ProjFileName = "2025_CZ02_2700ft2_Std.ribd25"
    AnalysisType = "Proposed and Standard"
    StandardsVersion = "Compliance 2026"
@@ -647,7 +647,7 @@ Attic   "GarageAttic"
    ..
 
 EUseSummary   "EUSummary"  
-   ResultsAnalysisVer = 250300
+   ResultsAnalysisVer = 250301
    AllOrientations = 0
    Title1[2] = "Proposed Design"
    Title1[5] = "Standard Design"
@@ -861,11 +861,11 @@ EUseSummary   "EUSummary"
    Enduse10[1] = "TOTAL"
    Enduse10[2] = "3,994"
    Enduse10[3] = "47.3"
-   Enduse10[4] = "20.12"
+   Enduse10[4] = "20.13"
    Enduse10[5] = "3,994"
    Enduse10[6] = "47.3"
    Enduse10[7] = "20.13"
-   Enduse10[8] = "0.01"
+   Enduse10[8] = "0.00"
    Enduse10[10] = "1.32"
    Enduse10[11] = "1.32"
    Enduse10[23] = "850"
@@ -898,10 +898,10 @@ EUseSummary   "EUSummary"
    Enduse11[34] = "3.90"
    Enduse13[1] = "Photovoltaics"
    Enduse13[2] = "-4,392"
-   Enduse13[4] = "-4.49"
+   Enduse13[4] = "-4.48"
    Enduse13[5] = "-4,392"
    Enduse13[7] = "-4.48"
-   Enduse13[8] = "0.01"
+   Enduse13[8] = "0.00"
    Enduse13[10] = "-0.01"
    Enduse13[23] = "-106"
    Enduse13[25] = "-106"
@@ -942,10 +942,10 @@ EUseSummary   "EUSummary"
    Enduse99[33] = "0.00"
    EndusePVB[1] = "PV & Battery"
    EndusePVB[2] = "-4,392"
-   EndusePVB[4] = "-4.49"
+   EndusePVB[4] = "-4.48"
    EndusePVB[5] = "-4,392"
    EndusePVB[7] = "-4.48"
-   EndusePVB[8] = "0.01"
+   EndusePVB[8] = "0.00"
    EndusePVB[10] = "-0.01"
    EndusePVB[11] = "0.00"
    EndusePVB[23] = "-106"
@@ -993,11 +993,11 @@ EUseSummary   "EUSummary"
    PctSavCmpTDVLbl = "-"
    PctSavSrcLbl = "31.9"
    PropElecDemand[1] = 1.3239
-   StdElecDemand = 1.3239
+   StdElecDemand = 1.32391
    IncludePeakCooling = 1
-   PropPeakCoolElec = 5.32114
-   StdPeakCoolElec = 5.32114
-   StdPeakCoolElecLimit = 5.32114
+   PropPeakCoolElec = 5.3212
+   StdPeakCoolElec = 5.3212
+   StdPeakCoolElecLimit = 5.3212
    PeakCoolElecMargin = 0
    PeakCoolElecLabels[1] = "5"
    PeakCoolElecLabels[2] = "5"
@@ -1008,17 +1008,17 @@ EUseSummary   "EUSummary"
    PropDesignPVSize[1] = 2.8967
    PropDesignPVTot = 2.8967
    StdDesignPVSize = 2.8967
-   PrelimPropkWh = 8388.51
+   PrelimPropkWh = 8388.5
    PrelimPropCompTDV = 11.8266
    PrelimPropPV = -3412.35
    PrelimPropPVTDV = -6.49
    UnscaledPropPVRatio = 0.523709
    PropPV_Total = 4393.14
    PropPV_Export = 2204.22
-   PropPV_PctExport = 50.1741
+   PropPV_PctExport = 50.1742
    StdPV_Total = 4393.14
    StdPV_Export = 2204.22
-   StdPV_PctExport = 50.1741
+   StdPV_PctExport = 50.1742
    ResultsNotes[1] = "PV System resized to 2.90 kWdc (a factor of 1.287) to achieve 'Standard Design PV' PV scaling"
    ResultsNotes[4] = "PV System resized to 2.90 kWdc (a factor of 1.287) to achieve 'Standard Design PV' PV scaling"
    ResultsNotes[5] = "Standard Design PV Capacity: 2.90 kWdc"
@@ -1035,7 +1035,7 @@ EUseSummary   "EUSummary"
    GHCEnergyEffCO2 = 0
    MeetsTier1 = 0
    MeetsTier2 = 0
-   PropElecCarbon[1] = 0.850446
+   PropElecCarbon[1] = 0.850444
    PropFuelCarbon[1] = 0.276306
    PropFinalCarbon[1] = 1.13
    PropExclExpCarbon[1] = 1.16
@@ -1809,8 +1809,8 @@ HVACHtPump   "HeatpumpSystem"
    Speeds = "Single"
    HSPF = 8.8
    HSPF2 = 7.5
-   Cap47 = 40054
-   Cap17 = 25074
+   Cap47 = 40047
+   Cap17 = 25069
    IncludesCooling = 1
    SEER = 14
    SEER2 = 14.3
@@ -1825,7 +1825,7 @@ HVACHtPump   "HeatpumpSystem"
    BackupOption = "Electric Resistance"
    HasHPLockout = 1
    VCHPDucts = "Unducted"
-   Cap95 = 40687
+   Cap95 = 40680
    HtgSizingFactor = 1.2
    ..
 
